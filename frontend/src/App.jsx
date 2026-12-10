@@ -30,7 +30,15 @@ import {
   XCircle,
 } from 'lucide-react'
 
-const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
+function normalizeApiBase(raw) {
+  const trimmed = (raw || '').trim().replace(/\/+$/, '')
+  if (!trimmed) return ''
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (trimmed.startsWith('localhost') || trimmed.startsWith('127.0.0.1')) return `http://${trimmed}`
+  return `https://${trimmed}`
+}
+
+const API_BASE = normalizeApiBase(import.meta.env.VITE_API_BASE)
 
 function withApiBase(path) {
   if (!path || /^https?:\/\//i.test(path)) return path
