@@ -1,0 +1,15 @@
+{
+  "train_units": 400,
+  "test_units": 100,
+  "failure_horizon_cycles": 30,
+  "roc_auc": 0.988777108478645,
+  "avg_precision": 0.942533288431794,
+  "precision@0.5": 0.7764705882352941,
+  "recall@0.5": 0.9367741935483871,
+  "f1@0.5": 0.8491228070175438,
+  "rul_mae_all": 12.705743100136706,
+  "rul_mae_last60": 9.830556419153337,
+  "median_alert_lead_cycles": 38.0,
+  "units_alerted_ge10_cycles_before_failure_pct": 100.0,
+  "early_false_alarm_units_pct": 0.0
+}

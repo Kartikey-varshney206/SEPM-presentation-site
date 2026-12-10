@@ -1,0 +1,61 @@
+timestamp,route_id,predicted_passengers,buses_needed,suggested_headway_min,status,action
+2026-01-01 00:00:00,R1_Downtown_Express,26,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 01:00:00,R1_Downtown_Express,25,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 02:00:00,R1_Downtown_Express,26,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 03:00:00,R1_Downtown_Express,27,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 04:00:00,R1_Downtown_Express,43,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 05:00:00,R1_Downtown_Express,73,2,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 06:00:00,R1_Downtown_Express,245,4,15,NORMAL,Maintain scheduled service
+2026-01-01 07:00:00,R1_Downtown_Express,548,9,6,CRITICAL,Deploy 9 buses/hour (headway ~6 min); expect overcrowding
+2026-01-01 08:00:00,R1_Downtown_Express,763,12,5,CRITICAL,Deploy 12 buses/hour (headway ~5 min); expect overcrowding
+2026-01-01 09:00:00,R1_Downtown_Express,587,9,6,CRITICAL,Deploy 9 buses/hour (headway ~6 min); expect overcrowding
+2026-01-01 10:00:00,R1_Downtown_Express,326,5,12,CRITICAL,Deploy 5 buses/hour (headway ~12 min); expect overcrowding
+2026-01-01 11:00:00,R1_Downtown_Express,183,3,20,NORMAL,Maintain scheduled service
+2026-01-01 00:00:00,R2_University_Line,19,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 01:00:00,R2_University_Line,18,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 02:00:00,R2_University_Line,19,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 03:00:00,R2_University_Line,20,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 04:00:00,R2_University_Line,22,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 05:00:00,R2_University_Line,38,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 06:00:00,R2_University_Line,138,3,20,NORMAL,Maintain scheduled service
+2026-01-01 07:00:00,R2_University_Line,337,5,12,CRITICAL,Deploy 5 buses/hour (headway ~12 min); expect overcrowding
+2026-01-01 08:00:00,R2_University_Line,446,7,8,CRITICAL,Deploy 7 buses/hour (headway ~8 min); expect overcrowding
+2026-01-01 09:00:00,R2_University_Line,358,6,10,CRITICAL,Deploy 6 buses/hour (headway ~10 min); expect overcrowding
+2026-01-01 10:00:00,R2_University_Line,200,3,20,NORMAL,Maintain scheduled service
+2026-01-01 11:00:00,R2_University_Line,132,2,30,NORMAL,Maintain scheduled service
+2026-01-01 00:00:00,R3_Airport_Shuttle,115,2,30,NORMAL,Maintain scheduled service
+2026-01-01 01:00:00,R3_Airport_Shuttle,130,2,30,NORMAL,Maintain scheduled service
+2026-01-01 02:00:00,R3_Airport_Shuttle,140,3,20,NORMAL,Maintain scheduled service
+2026-01-01 03:00:00,R3_Airport_Shuttle,159,3,20,NORMAL,Maintain scheduled service
+2026-01-01 04:00:00,R3_Airport_Shuttle,179,3,20,NORMAL,Maintain scheduled service
+2026-01-01 05:00:00,R3_Airport_Shuttle,193,3,20,NORMAL,Maintain scheduled service
+2026-01-01 06:00:00,R3_Airport_Shuttle,202,3,20,NORMAL,Maintain scheduled service
+2026-01-01 07:00:00,R3_Airport_Shuttle,197,3,20,NORMAL,Maintain scheduled service
+2026-01-01 08:00:00,R3_Airport_Shuttle,188,3,20,NORMAL,Maintain scheduled service
+2026-01-01 09:00:00,R3_Airport_Shuttle,159,3,20,NORMAL,Maintain scheduled service
+2026-01-01 10:00:00,R3_Airport_Shuttle,139,3,20,NORMAL,Maintain scheduled service
+2026-01-01 11:00:00,R3_Airport_Shuttle,132,2,30,NORMAL,Maintain scheduled service
+2026-01-01 00:00:00,R4_Suburb_Loop,14,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 01:00:00,R4_Suburb_Loop,14,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 02:00:00,R4_Suburb_Loop,14,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 03:00:00,R4_Suburb_Loop,15,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 04:00:00,R4_Suburb_Loop,17,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 05:00:00,R4_Suburb_Loop,45,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 06:00:00,R4_Suburb_Loop,116,2,30,NORMAL,Maintain scheduled service
+2026-01-01 07:00:00,R4_Suburb_Loop,272,4,15,NORMAL,Maintain scheduled service
+2026-01-01 08:00:00,R4_Suburb_Loop,370,6,10,CRITICAL,Deploy 6 buses/hour (headway ~10 min); expect overcrowding
+2026-01-01 09:00:00,R4_Suburb_Loop,314,5,12,HIGH,Add buses: 5/hour (headway ~12 min)
+2026-01-01 10:00:00,R4_Suburb_Loop,170,3,20,NORMAL,Maintain scheduled service
+2026-01-01 11:00:00,R4_Suburb_Loop,107,2,30,NORMAL,Maintain scheduled service
+2026-01-01 00:00:00,R5_Metro_Feeder,20,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 01:00:00,R5_Metro_Feeder,20,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 02:00:00,R5_Metro_Feeder,22,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 03:00:00,R5_Metro_Feeder,21,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 04:00:00,R5_Metro_Feeder,23,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 05:00:00,R5_Metro_Feeder,51,1,30,LOW,Consider longer headway / reallocate vehicles
+2026-01-01 06:00:00,R5_Metro_Feeder,146,3,20,NORMAL,Maintain scheduled service
+2026-01-01 07:00:00,R5_Metro_Feeder,331,5,12,CRITICAL,Deploy 5 buses/hour (headway ~12 min); expect overcrowding
+2026-01-01 08:00:00,R5_Metro_Feeder,426,7,8,CRITICAL,Deploy 7 buses/hour (headway ~8 min); expect overcrowding
+2026-01-01 09:00:00,R5_Metro_Feeder,364,6,10,CRITICAL,Deploy 6 buses/hour (headway ~10 min); expect overcrowding
+2026-01-01 10:00:00,R5_Metro_Feeder,189,3,20,NORMAL,Maintain scheduled service
+2026-01-01 11:00:00,R5_Metro_Feeder,144,3,20,NORMAL,Maintain scheduled service

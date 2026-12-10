@@ -1,0 +1,21 @@
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# Python caches & virtual environments
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+!**/.env.example
+
+# Generated runtime databases / models / charts
+agents_source/**/*.db
+agents_source/**/*.joblib
+agents_source/**/crowd_analytics.png
+agents_source/**/coord_analytics.png
+backend/status_cache.json

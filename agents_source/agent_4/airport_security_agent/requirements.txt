@@ -1,0 +1,4 @@
+anthropic>=2.18
+streamlit>=1.40
+pydantic>=2
+pillow>=10

@@ -1,0 +1,20 @@
+{
+  "airport": {"icao": "XSIM", "name": "Simulation International (fictional)", "elevation_ft": 120},
+  "runways": [{"id": "27", "heading": 270, "status": "open"}, {"id": "09", "heading": 90, "status": "open"},
+              {"id": "18", "heading": 180, "status": "open"}, {"id": "36", "heading": 360, "status": "closed - works in progress"}],
+  "weather": {"wind_dir": 200, "wind_kt": 25, "gust_kt": 35, "visibility_m": 4000, "ceiling_ft": 1200,
+              "notes": "Thunderstorm cell 15 nm west of the airport moving east at 20 kt; heavy rain; windshear reported on final 27"},
+  "aircraft": [
+    {"callsign": "NRD15", "type": "B789", "x_nm": 28, "y_nm": 18, "altitude_ft": 9000, "target_altitude_ft": 5000,
+     "heading": 235, "speed_kt": 260, "phase": "arrival", "squawk": "7700",
+     "remarks": "PAN PAN medical: passenger with suspected heart attack, requests priority landing"},
+    {"callsign": "SKY77", "type": "A320", "x_nm": 20, "y_nm": 8, "altitude_ft": 6000, "target_altitude_ft": 6000,
+     "heading": 270, "speed_kt": 230, "phase": "arrival", "squawk": "6211"},
+    {"callsign": "BLU310", "type": "B738", "x_nm": 34, "y_nm": 8, "altitude_ft": 7000, "target_altitude_ft": 6000,
+     "heading": 270, "speed_kt": 260, "phase": "arrival", "squawk": "6212"},
+    {"callsign": "AER603", "type": "DH8D", "x_nm": -12, "y_nm": -14, "altitude_ft": 5000, "target_altitude_ft": 5000,
+     "heading": 40, "speed_kt": 210, "phase": "arrival", "squawk": "6213", "remarks": "Deviating around weather"},
+    {"callsign": "ORB220", "type": "A21N", "x_nm": -2, "y_nm": 2, "altitude_ft": 3000, "target_altitude_ft": 15000,
+     "heading": 270, "speed_kt": 220, "phase": "departure", "squawk": "6250", "remarks": "Departure heading straight into the storm cell"}
+  ]
+}

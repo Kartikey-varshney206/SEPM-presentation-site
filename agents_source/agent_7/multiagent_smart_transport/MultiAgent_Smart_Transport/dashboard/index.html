@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Smart Transport - Live Dashboard</title>
+<style>
+  :root { --bg:#0f1720; --panel:#17212c; --line:#243241; --text:#dbe4ee; --muted:#8aa0b4; --accent:#4cc3a5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); font-size:13px; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  .pill { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:4px 12px; }
+  .pill b { color:var(--accent); }
+  button { background:#22313f; color:var(--text); border:1px solid #33475a; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover { background:#2c4052; }
+  .controls { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  main { display:grid; grid-template-columns: minmax(420px, 1.2fr) 1fr; gap:14px; padding:14px 18px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .panel h2 { font-size:13px; margin:0 0 8px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+  canvas#map { width:100%; aspect-ratio:1/1; display:block; }
+  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .kpi { background:#1d2935; border-radius:8px; padding:8px; }
+  .kpi .v { font-size:19px; font-weight:600; }
+  .kpi .l { color:var(--muted); font-size:11px; }
+  .agents { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .agent { background:#1d2935; border-radius:8px; padding:8px; border-left:3px solid var(--accent); }
+  .agent .t { font-weight:600; }
+  .agent .r { color:var(--muted); font-size:11px; margin-bottom:4px; }
+  .agent table { width:100%; border-collapse:collapse; font-size:11px; }
+  .agent td { padding:1px 0; } .agent td:last-child { text-align:right; color:#fff; }
+  .log { font-family:Consolas, monospace; font-size:11px; max-height:220px; overflow:auto; }
+  .log div { padding:2px 0; border-bottom:1px solid #1f2b37; }
+  .topic { color:#f2b95e; } .sender { color:#7fb7ff; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:11px; margin-top:6px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+  .col { display:flex; flex-direction:column; gap:14px; }
+  canvas#chart { width:100%; height:130px; display:block; }
+  @media (max-width: 1000px) { main { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Multi-Agent Smart Transport System</h1>
+  <span class="pill">Time <b id="clock">--:--</b></span>
+  <span class="pill">Weather <b id="weather">-</b></span>
+  <span class="pill">Minute <b id="tick">0</b></span>
+  <div class="controls">
+    <button onclick="ctl('pause')">Pause</button>
+    <button onclick="ctl('resume')">Resume</button>
+    <button onclick="ctl('speed', 1)">1x</button>
+    <button onclick="ctl('speed', 4)">4x</button>
+    <button onclick="ctl('speed', 12)">12x</button>
+    <button onclick="ctl('accident')">Inject accident</button>
+    <button onclick="ctl('rain')">Toggle rain</button>
+    <button onclick="ctl('reset')">New day</button>
+  </div>
+</header>
+<main>
+  <div class="col">
+    <div class="panel">
+      <h2>City map - live</h2>
+      <canvas id="map" width="900" height="900"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:#3ccf7a"></span>free</span>
+        <span><span class="dot" style="background:#e8d04a"></span>moderate</span>
+        <span><span class="dot" style="background:#f08c3a"></span>heavy</span>
+        <span><span class="dot" style="background:#e5484d"></span>jammed</span>
+        <span><span class="dot" style="background:#9aa5b1"></span>idle car</span>
+        <span><span class="dot" style="background:#4f9cff"></span>to pickup</span>
+        <span><span class="dot" style="background:#3fe0b0"></span>with passenger</span>
+        <span><span class="dot" style="background:#b57bff"></span>repositioning</span>
+        <span><span class="dot" style="background:#ffe066"></span>charging</span>
+        <span>&#9632; red = ambulance</span><span>&#9888; accident</span><span>green ring = green corridor</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Congestion index (orange) and passengers waiting (blue)</h2>
+      <canvas id="chart" width="900" height="130"></canvas>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel"><h2>System KPIs (Decision-Making agent)</h2><div class="kpis" id="kpis"></div></div>
+    <div class="panel"><h2>The 8 agents</h2><div class="agents" id="agents"></div></div>
+    <div class="panel"><h2>Decisions and conflict resolution</h2><div class="log" id="decisions"></div></div>
+    <div class="panel"><h2>Agent messages (bus)</h2><div class="log" id="messages"></div></div>
+  </div>
+</main>
+<script>
+const map = document.getElementById('map'), mctx = map.getContext('2d');
+const chart = document.getElementById('chart'), cctx = chart.getContext('2d');
+const PAD = 70;
+function ctl(action, value) { fetch(`/api/control?action=${action}` + (value ? `&value=${value}` : '')); }
+function color(r) { return r < 0.5 ? '#3ccf7a' : r < 0.8 ? '#e8d04a' : r < 1.0 ? '#f08c3a' : '#e5484d'; }
+const VCOL = { IDLE:'#9aa5b1', TO_PICKUP:'#4f9cff', TO_DROPOFF:'#3fe0b0', REPOSITIONING:'#b57bff',
+               TO_CHARGE:'#ffe066', WAITING_CHARGE:'#ffe066', CHARGING:'#ffe066' };
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function drawMap(s) {
+  const W = map.width, H = map.height;
+  const sx = (W - 2 * PAD) / (s.grid.cols - 1), sy = (H - 2 * PAD) / (s.grid.rows - 1);
+  const P = (x, y) => [PAD + x * sx, PAD + y * sy];
+  const nodes = {}; s.nodes.forEach(n => nodes[n.id] = n);
+  mctx.clearRect(0, 0, W, H);
+  // demand forecast heat
+  s.forecast.forEach(f => { if (f.value > 0.05) { const [x, y] = P(f.x, f.y);
+    mctx.fillStyle = `rgba(181,123,255,${Math.min(0.35, f.value * 0.3)})`;
+    mctx.beginPath(); mctx.arc(x, y, 30 + f.value * 25, 0, 7); mctx.fill(); } });
+  // roads (each direction offset to its own side)
+  s.roads.forEach(r => {
+    const a = nodes[r.u], b = nodes[r.v];
+    let [x1, y1] = P(a.x, a.y), [x2, y2] = P(b.x, b.y);
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ox = -dy / L * 5, oy = dx / L * 5;
+    mctx.lineWidth = r.kind === 'ARTERIAL' ? 6 : 4;
+    mctx.strokeStyle = r.closed ? '#5a1d22' : color(r.ratio);
+    mctx.setLineDash(r.closed ? [8, 6] : []);
+    mctx.beginPath(); mctx.moveTo(x1 + ox, y1 + oy); mctx.lineTo(x2 + ox, y2 + oy); mctx.stroke();
+  });
+  mctx.setLineDash([]);
+  // junctions
+  s.nodes.forEach(n => { const [x, y] = P(n.x, n.y);
+    mctx.fillStyle = '#0f1720'; mctx.beginPath(); mctx.arc(x, y, 8, 0, 7); mctx.fill();
+    if (n.preempted) { mctx.strokeStyle = '#3cff8a'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 13, 0, 7); mctx.stroke(); } });
+  // landmarks + hospitals
+  mctx.font = '15px Segoe UI'; mctx.textAlign = 'center';
+  s.landmarks.forEach(l => { const [x, y] = P(l.x, l.y); mctx.fillStyle = '#b9c7d6'; mctx.fillText(l.name, x, y + (l.y === 0 ? -26 : 34)); });
+  s.hospitals.forEach(h => { const [x, y] = P(h.x, h.y); mctx.fillStyle = '#ff8a8a'; mctx.fillText('+ ' + h.name, x, y - 22); });
+  // stations
+  s.stations.forEach(st => { const [x, y] = P(st.x, st.y);
+    mctx.fillStyle = '#ffe066'; mctx.fillRect(x - 13, y + 12, 26, 18);
+    mctx.fillStyle = '#111'; mctx.font = 'bold 12px Segoe UI'; mctx.fillText(st.id.slice(3), x, y + 26);
+    mctx.fillStyle = '#ffe066'; mctx.font = '12px Segoe UI'; mctx.fillText(`${st.charging}/${st.ports}` + (st.queue ? ` +${st.queue}` : ''), x, y + 44); });
+  // waiting passengers
+  s.waiting.forEach(wp => { const [x, y] = P(wp.x, wp.y);
+    mctx.fillStyle = '#f2b95e'; mctx.beginPath(); mctx.arc(x + 16, y - 16, 10, 0, 7); mctx.fill();
+    mctx.fillStyle = '#111'; mctx.font = 'bold 12px Segoe UI'; mctx.fillText(wp.count, x + 16, y - 12); });
+  // incidents
+  s.incidents.forEach(i => { const [x, y] = P(i.x, i.y);
+    mctx.fillStyle = i.detected ? '#ff3b3b' : '#ff9b9b';
+    mctx.beginPath(); mctx.moveTo(x, y - 16); mctx.lineTo(x + 14, y + 10); mctx.lineTo(x - 14, y + 10); mctx.closePath(); mctx.fill();
+    mctx.fillStyle = '#fff'; mctx.font = 'bold 14px Segoe UI'; mctx.fillText('!', x, y + 7); });
+  // vehicles
+  s.vehicles.forEach(v => { const [x, y] = P(v.x, v.y);
+    mctx.fillStyle = VCOL[v.state] || '#fff'; mctx.beginPath(); mctx.arc(x, y, 7, 0, 7); mctx.fill();
+    if (v.kind === 'EV') { mctx.strokeStyle = '#0f1720'; mctx.lineWidth = 2; mctx.stroke(); } });
+  // ambulances
+  s.units.forEach(u => { const [x, y] = P(u.x, u.y);
+    mctx.fillStyle = u.state === 'IDLE' ? '#a33' : '#ff2d2d'; mctx.fillRect(x - 9, y - 9, 18, 18);
+    mctx.fillStyle = '#fff'; mctx.fillRect(x - 6, y - 1.5, 12, 3); mctx.fillRect(x - 1.5, y - 6, 3, 12); });
+}
+
+function drawChart(tl) {
+  const W = chart.width, H = chart.height; cctx.clearRect(0, 0, W, H);
+  if (tl.length < 2) return;
+  const maxW = Math.max(5, ...tl.map(t => t.waiting));
+  const line = (key, max, col) => { cctx.strokeStyle = col; cctx.lineWidth = 2; cctx.beginPath();
+    tl.forEach((t, i) => { const x = i / (tl.length - 1) * (W - 10) + 5, y = H - 8 - t[key] / max * (H - 20);
+      i ? cctx.lineTo(x, y) : cctx.moveTo(x, y); }); cctx.stroke(); };
+  line('congestion', 100, '#f08c3a'); line('waiting', maxW, '#4f9cff');
+  cctx.fillStyle = '#8aa0b4'; cctx.font = '11px Segoe UI';
+  cctx.fillText(tl[0].clock, 6, 12); cctx.textAlign = 'right'; cctx.fillText(tl[tl.length - 1].clock, W - 6, 12); cctx.textAlign = 'left';
+}
+
+const KPI_SHOW = [['trips_completed','Trips completed'],['passengers_waiting','Waiting now'],['avg_wait_min','Avg wait (min)'],
+  ['service_rate_pct','Service rate %'],['fleet_utilization_pct','Fleet busy %'],['congestion_index','Congestion idx'],
+  ['active_incidents','Active accidents'],['avg_emergency_response_min','Ambulance resp. (min)'],
+  ['avg_ev_battery_pct','Avg EV battery %'],['co2_avoided_kg','CO2 avoided kg'],['forecast_next_5min','Demand next 5 min'],['trips_cancelled','Cancelled']];
+
+async function refresh() {
+  try {
+    const s = await (await fetch('/api/state')).json();
+    document.getElementById('clock').textContent = s.clock + (s.paused ? ' (paused)' : '');
+    document.getElementById('weather').textContent = s.weather;
+    document.getElementById('tick').textContent = s.tick;
+    drawMap(s); drawChart(s.timeline);
+    document.getElementById('kpis').innerHTML = KPI_SHOW.map(([k, l]) =>
+      `<div class="kpi"><div class="v">${esc(s.kpis[k])}</div><div class="l">${l}</div></div>`).join('');
+    document.getElementById('agents').innerHTML = s.agents.map((a, i) =>
+      `<div class="agent"><div class="t">${i + 1}. ${esc(a.name)}</div><div class="r">${esc(a.role)}</div><table>` +
+      Object.entries(a.metrics).slice(0, 5).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td>${esc(v)}</td></tr>`).join('') +
+      `</table></div>`).join('');
+    document.getElementById('decisions').innerHTML = s.decisions.slice().reverse().map(d =>
+      `<div>[${d.clock}] ${esc(d.text)}</div>`).join('') || '<div>No decisions yet</div>';
+    document.getElementById('messages').innerHTML = s.messages.slice().reverse().map(m =>
+      `<div>t${m.tick} <span class="sender">${esc(m.sender)}</span> &rarr; <span class="topic">${esc(m.topic)}</span> ${esc(m.summary)}</div>`).join('');
+  } catch (e) { console.log(e); }
+}
+setInterval(refresh, 500); refresh();
+</script>
+</body>
+</html>

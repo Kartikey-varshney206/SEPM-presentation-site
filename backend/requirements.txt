@@ -1,0 +1,23 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+fastapi
+uvicorn[standard]
+httpx
+websockets
+flask
+streamlit
+altair
+pydantic
+pydantic-settings
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+opencv-python-headless
+ultralytics
+anthropic
+google-genai
+pillow
+python-multipart

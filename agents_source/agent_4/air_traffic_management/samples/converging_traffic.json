@@ -1,0 +1,16 @@
+{
+  "airport": {"icao": "XSIM", "name": "Simulation International (fictional)", "elevation_ft": 120},
+  "runways": [{"id": "27", "heading": 270, "status": "open"}, {"id": "09", "heading": 90, "status": "open"}],
+  "weather": {"wind_dir": 260, "wind_kt": 12, "gust_kt": 12, "visibility_m": 10000, "ceiling_ft": 4000,
+              "notes": "CAVOK-like conditions, no significant weather"},
+  "aircraft": [
+    {"callsign": "SKY214", "type": "B738", "x_nm": -40, "y_nm": 20, "altitude_ft": 35000, "heading": 90,
+     "speed_kt": 450, "phase": "overflight", "squawk": "4521"},
+    {"callsign": "NRD88", "type": "A333", "x_nm": 0, "y_nm": -20, "altitude_ft": 35000, "heading": 0,
+     "speed_kt": 470, "phase": "overflight", "squawk": "4533"},
+    {"callsign": "BLU702", "type": "A320", "x_nm": 3, "y_nm": 3, "altitude_ft": 8000, "target_altitude_ft": 24000,
+     "heading": 45, "speed_kt": 290, "phase": "departure", "squawk": "4560"},
+    {"callsign": "AER51", "type": "E190", "x_nm": 30, "y_nm": -25, "altitude_ft": 12000, "target_altitude_ft": 5000,
+     "heading": 310, "speed_kt": 280, "phase": "arrival", "squawk": "4571"}
+  ]
+}

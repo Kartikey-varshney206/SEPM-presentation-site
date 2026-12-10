@@ -1,0 +1,193 @@
+====================================================================================================
+ MULTI-AGENT SMART TRANSPORT SYSTEM  -  8 collaborating AI agents
+====================================================================================================
+ City: 6x6 junctions, 120 directed roads, 16 fleet vehicles, 2 ambulances, 3 charging stations
+ Simulating 600 minutes starting at 07:30 (seed 42)
+
+[07:45] weather=CLEAR congestion= 60.5  waiting=0   completed=11   avg_wait= 1.1m  util= 18.8%  incidents=0  EV_batt= 71.7%
+[08:00] weather=CLEAR congestion= 69.1  waiting=0   completed=23   avg_wait= 1.0m  util= 37.5%  incidents=0  EV_batt= 74.2%
+[08:15] weather=CLEAR congestion= 77.3  waiting=0   completed=36   avg_wait= 1.0m  util= 87.5%  incidents=0  EV_batt= 72.8%
+[08:30] weather=CLEAR congestion= 84.4  waiting=3   completed=54   avg_wait= 1.6m  util= 93.8%  incidents=1  EV_batt= 68.1%
+[08:45] weather=CLEAR congestion= 89.0  waiting=5   completed=79   avg_wait= 2.4m  util= 87.5%  incidents=1  EV_batt= 63.7%
+[09:00] weather=CLEAR congestion= 86.3  waiting=0   completed=104  avg_wait= 3.0m  util= 87.5%  incidents=0  EV_batt= 59.0%
+[09:15] weather=CLEAR congestion= 82.0  waiting=0   completed=123  avg_wait= 3.3m  util= 93.8%  incidents=0  EV_batt= 54.6%
+[09:30] weather=CLEAR congestion= 74.6  waiting=0   completed=146  avg_wait= 3.3m  util= 75.0%  incidents=0  EV_batt= 50.8%
+[09:45] weather=CLEAR congestion= 66.2  waiting=0   completed=163  avg_wait= 3.3m  util= 56.2%  incidents=0  EV_batt= 51.2%
+[10:00] weather=CLEAR congestion= 58.0  waiting=0   completed=183  avg_wait= 3.3m  util= 75.0%  incidents=0  EV_batt= 56.1%
+[10:15] weather=CLEAR congestion= 50.4  waiting=0   completed=200  avg_wait= 3.3m  util= 62.5%  incidents=0  EV_batt= 56.4%
+[10:30] weather=CLEAR congestion= 44.2  waiting=0   completed=216  avg_wait= 3.3m  util=  6.2%  incidents=0  EV_batt= 60.5%
+[10:45] weather=CLEAR congestion= 39.9  waiting=0   completed=221  avg_wait= 3.3m  util= 12.5%  incidents=0  EV_batt= 73.4%
+[11:00] weather=CLEAR congestion= 37.2  waiting=0   completed=233  avg_wait= 3.2m  util= 43.8%  incidents=0  EV_batt= 81.0%
+[11:15] weather=CLEAR congestion= 35.6  waiting=0   completed=247  avg_wait= 3.1m  util=  6.2%  incidents=0  EV_batt= 83.4%
+[11:30] weather=CLEAR congestion= 34.5  waiting=0   completed=253  avg_wait= 3.0m  util= 25.0%  incidents=0  EV_batt= 82.1%
+[11:45] weather=CLEAR congestion= 34.2  waiting=0   completed=262  avg_wait= 2.9m  util= 37.5%  incidents=0  EV_batt= 79.2%
+[12:00] weather=CLEAR congestion= 34.2  waiting=0   completed=271  avg_wait= 2.9m  util= 31.2%  incidents=0  EV_batt= 77.5%
+[12:15] weather=CLEAR congestion= 34.2  waiting=0   completed=280  avg_wait= 2.9m  util= 12.5%  incidents=0  EV_batt= 75.6%
+[12:30] weather=CLEAR congestion= 33.6  waiting=0   completed=287  avg_wait= 2.8m  util= 12.5%  incidents=0  EV_batt= 73.4%
+[12:45] weather=CLEAR congestion= 34.5  waiting=0   completed=291  avg_wait= 2.8m  util= 18.8%  incidents=1  EV_batt= 72.7%
+[13:00] weather=CLEAR congestion= 34.0  waiting=0   completed=303  avg_wait= 2.7m  util= 18.8%  incidents=0  EV_batt= 69.8%
+[13:15] weather=CLEAR congestion= 34.0  waiting=0   completed=312  avg_wait= 2.7m  util=  0.0%  incidents=0  EV_batt= 68.0%
+[13:30] weather=CLEAR congestion= 33.6  waiting=0   completed=316  avg_wait= 2.6m  util= 18.8%  incidents=0  EV_batt= 67.2%
+[13:45] weather=CLEAR congestion= 33.8  waiting=0   completed=324  avg_wait= 2.6m  util= 18.8%  incidents=0  EV_batt= 65.9%
+[14:00] weather=CLEAR congestion= 33.9  waiting=0   completed=332  avg_wait= 2.6m  util= 18.8%  incidents=0  EV_batt= 63.6%
+[14:15] weather=CLEAR congestion= 34.0  waiting=0   completed=340  avg_wait= 2.5m  util= 12.5%  incidents=0  EV_batt= 62.2%
+[14:30] weather=CLEAR congestion= 34.3  waiting=0   completed=349  avg_wait= 2.5m  util=  6.2%  incidents=0  EV_batt= 60.0%
+[14:45] weather=CLEAR congestion= 34.7  waiting=0   completed=357  avg_wait= 2.4m  util= 25.0%  incidents=0  EV_batt= 58.3%
+[15:00] weather=CLEAR congestion= 35.5  waiting=0   completed=368  avg_wait= 2.4m  util= 25.0%  incidents=0  EV_batt= 56.0%
+[15:15] weather=CLEAR congestion= 36.3  waiting=0   completed=377  avg_wait= 2.4m  util= 37.5%  incidents=0  EV_batt= 53.3%
+[15:30] weather=CLEAR congestion= 38.0  waiting=0   completed=389  avg_wait= 2.3m  util= 37.5%  incidents=0  EV_batt= 58.4%
+[15:45] weather=CLEAR congestion= 40.8  waiting=0   completed=399  avg_wait= 2.3m  util= 56.2%  incidents=0  EV_batt= 61.3%
+[16:00] weather=CLEAR congestion= 44.5  waiting=0   completed=413  avg_wait= 2.3m  util= 18.8%  incidents=0  EV_batt= 60.4%
+[16:15] weather=CLEAR congestion= 50.7  waiting=0   completed=420  avg_wait= 2.3m  util= 12.5%  incidents=1  EV_batt= 64.2%
+[16:30] weather=CLEAR congestion= 55.4  waiting=0   completed=426  avg_wait= 2.2m  util= 68.8%  incidents=0  EV_batt= 69.7%
+[16:45] weather=CLEAR congestion= 62.8  waiting=0   completed=443  avg_wait= 2.2m  util= 56.2%  incidents=0  EV_batt= 75.4%
+[17:00] weather=CLEAR congestion= 70.4  waiting=3   completed=461  avg_wait= 2.3m  util= 68.8%  incidents=0  EV_batt= 80.7%
+[17:15] weather=CLEAR congestion= 77.9  waiting=3   completed=483  avg_wait= 2.4m  util= 75.0%  incidents=0  EV_batt= 78.2%
+[17:30] weather=CLEAR congestion= 84.1  waiting=0   completed=503  avg_wait= 2.4m  util= 81.2%  incidents=0  EV_batt= 73.5%
+
+=== TrafficIntelligence Agent - Analyzes traffic conditions ===
+  congestion_index                : 84.1
+  traffic_level                   : HEAVY
+  roads_free/moderate/heavy/jammed: 0/47/62/11
+  hotspots                        : 5
+  signals_preempted_now           : 0
+  avg_speed_kmh                   : 46.2
+  Recent activity:
+    [12:41 t=311] Green corridor: 4 junctions pre-empted for 5 min
+    [16:06 t=516] Green corridor: 5 junctions pre-empted for 6 min
+    [16:14 t=524] City traffic level changed to MODERATE (index 50.2)
+    [17:21 t=591] City traffic level changed to HEAVY (index 80.4)
+
+=== RoutePlanning Agent - Calculates optimal routes ===
+  route_queries_total             : 5149
+  avg_nodes_expanded              : 9.5
+  closed_roads                    : 0
+  no_route_found                  : 0
+  congestion_penalty              : 2.5
+  Recent activity:
+    [12:50 t=320] Road reopened - incident #3 cleared
+    [16:06 t=516] Closed roads now avoided: 2 (incident #4)
+    [16:22 t=532] Road reopened - incident #4 cleared
+    [17:09 t=579] Policy: congestion penalty set to 2.5
+
+=== FleetCoordination Agent - Coordinates multiple vehicles ===
+  trips_assigned                  : 516
+  trips_completed                 : 502
+  passengers_waiting              : 0
+  fleet_utilization_pct           : 87.5
+  idle_vehicles                   : 2
+  rebalancing_moves               : 235
+  reroutes_after_accidents        : 3
+  assignments_refused(energy/claim): 0
+  Recent activity:
+    [17:27 t=597] Trip #509 R0C0->R5C2 assigned to ICE-13 (pickup ETA 9.2 min)
+    [17:28 t=598] Trip #514 R0C0->R3C3 assigned to EV-08 (pickup ETA 0.0 min)
+    [17:29 t=599] Trip #515 R3C0->R0C3 assigned to EV-10 (pickup ETA 2.6 min)
+    [17:30 t=600] Trip #516 R4C4->R5C1 assigned to EV-07 (pickup ETA 2.3 min)
+
+=== SafetyMonitoring Agent - Monitors safety risks ===
+  incidents_detected              : 4
+  active_incidents                : 0
+  avg_detection_delay_min         : 1.0
+  false_alarms_filtered_by_cctv   : 0
+  high_risk_roads                 : 0
+  avg_road_risk                   : 0.264
+  speed_advisory_kmh              : none
+  Recent activity:
+    [08:27 t=057] ACCIDENT #1 confirmed on R2C4-R2C5 (severity 1, detected 1 min after it happened)
+    [08:40 t=070] ACCIDENT #2 confirmed on R0C1-R0C2 (severity 1, detected 1 min after it happened)
+    [12:41 t=311] ACCIDENT #3 confirmed on R3C2-R3C3 (severity 1, detected 1 min after it happened)
+    [16:06 t=516] ACCIDENT #4 confirmed on R1C5-R2C5 (severity 3, detected 1 min after it happened)
+
+=== PredictiveAnalytics Agent - Predicts future demand ===
+  next_5min_city_demand           : 6.77
+  last_5min_actual                : 3
+  forecast_MAE_trips              : 2.08
+  naive_baseline_MAE              : 2.98
+  top_zones                       : R0C0(0.92), R0C5(0.78), R3C3(0.68)
+  surge_zones                     : 0
+  Recent activity:
+    [17:00 t=570] Demand surge expected at R5C5: 1.09 trips/5min
+    [17:25 t=595] Demand surge expected at R0C5: 1.26 trips/5min
+    [17:25 t=595] Demand surge expected at R3C3: 1.07 trips/5min
+    [17:25 t=595] Demand surge expected at R5C0: 1.06 trips/5min
+
+=== EmergencyManagement Agent - Coordinates emergency response ===
+  ambulance_dispatches            : 4
+  incidents_cleared               : 4
+  incidents_waiting_for_unit      : 0
+  units_busy                      : 0/2
+  avg_response_time_min           : 1.8
+  worst_response_time_min         : 3
+  Recent activity:
+    [12:50 t=320] Incident #3 cleared by AMB-1; road reopened, returning to City Hospital
+    [16:06 t=516] AMB-1 dispatched from R1C1 to incident #4 (severity 3), ETA 3.8 min with green corridor
+    [16:09 t=519] AMB-1 on scene of incident #4 after 3 min; clearance takes 13 min
+    [16:22 t=532] Incident #4 cleared by AMB-1; road reopened, returning to City Hospital
+
+=== EnergyManagement Agent - Optimizes fuel and EV charging ===
+  avg_ev_battery_pct              : 73.5
+  evs_below_25pct                 : 0
+  charging_now/queued             : 0/0
+  charge_sessions_scheduled       : 22
+  charge_sessions_completed       : 22
+  trips_refused_low_battery       : 0
+  grid_energy_delivered_kwh       : 468.4
+  charging_cost_inr               : 4245.8
+  ice_fuel_used_litres            : 120.39
+  co2_avoided_kg                  : 169.19
+  tariff                          : PEAK Rs12.0/kWh
+  Recent activity:
+    [16:44 t=554] EV-05 charged to 91% at CS-C
+    [17:02 t=572] EV-08 charged to 91% at CS-A
+    [17:02 t=572] EV-10 charged to 92% at CS-B
+    [17:06 t=576] EV-06 charged to 91% at CS-A
+
+=== DecisionMaking Agent - Coordinates decisions among agents ===
+  claims_granted                  : 773
+  claims_denied                   : 2
+  priority_overrides              : 0
+  active_claims                   : 14
+  policy_routing_penalty          : 2.5
+  policy_rebalancing              : ON
+  messages_coordinated            : 4857
+  Recent activity:
+    [16:25 t=535] CONFLICT on EV-06: EnergyManagement (CHARGE, p1) denied - FleetCoordination holds it for REBALANCE
+    [17:00 t=570] POLICY: 3 waiting vs 0 free vehicles -> rebalancing OFF
+    [17:09 t=579] POLICY: congestion index 75 -> routing penalty 2.5
+    [17:29 t=599] POLICY: 0 waiting vs 2 free vehicles -> rebalancing ON
+
+=== Decision-Making Agent: last coordination decisions ===
+  [09:37] CONFLICT on EV-01: EnergyManagement (CHARGE, p1) denied - FleetCoordination holds it for REBALANCE
+  [09:47] POLICY: congestion index 65 -> routing penalty 1.0
+  [09:52] POLICY: 3 waiting vs 0 free vehicles -> rebalancing OFF
+  [10:03] POLICY: 0 waiting vs 2 free vehicles -> rebalancing ON
+  [16:25] CONFLICT on EV-06: EnergyManagement (CHARGE, p1) denied - FleetCoordination holds it for REBALANCE
+  [17:00] POLICY: 3 waiting vs 0 free vehicles -> rebalancing OFF
+  [17:09] POLICY: congestion index 75 -> routing penalty 2.5
+  [17:29] POLICY: 0 waiting vs 2 free vehicles -> rebalancing ON
+
+====================================================================================================
+ FINAL SYSTEM KPIs
+====================================================================================================
+  clock                         : 17:30
+  weather                       : CLEAR
+  congestion_index              : 84.1
+  trip_requests                 : 516
+  trips_completed               : 503
+  trips_cancelled               : 0
+  passengers_waiting            : 0
+  service_rate_pct              : 100.0
+  avg_wait_min                  : 2.4
+  avg_trip_min                  : 6.2
+  fleet_utilization_pct         : 81.2
+  incidents_total               : 4
+  active_incidents              : 0
+  avg_emergency_response_min    : 1.8
+  avg_ev_battery_pct            : 73.5
+  co2_avoided_kg                : 169.19
+  forecast_next_5min            : 6.77
+  messages exchanged on bus     : 4861
+  agent service calls           : 7742
+
+ Saved: outputs/simulation_report.json and outputs/kpi_timeline.csv

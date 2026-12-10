@@ -1,0 +1,254 @@
+{
+ "nodes": [
+  {
+   "name": "Majestic",
+   "lat": 12.9767,
+   "lon": 77.5713
+  },
+  {
+   "name": "MG Road",
+   "lat": 12.9756,
+   "lon": 77.6068
+  },
+  {
+   "name": "Indiranagar",
+   "lat": 12.9784,
+   "lon": 77.6408
+  },
+  {
+   "name": "Koramangala",
+   "lat": 12.9352,
+   "lon": 77.6245
+  },
+  {
+   "name": "Jayanagar",
+   "lat": 12.9308,
+   "lon": 77.5838
+  },
+  {
+   "name": "Lalbagh",
+   "lat": 12.9507,
+   "lon": 77.5848
+  },
+  {
+   "name": "Malleshwaram",
+   "lat": 13.0035,
+   "lon": 77.571
+  },
+  {
+   "name": "Hebbal",
+   "lat": 13.0358,
+   "lon": 77.597
+  },
+  {
+   "name": "Whitefield",
+   "lat": 12.9698,
+   "lon": 77.75
+  },
+  {
+   "name": "Marathahalli",
+   "lat": 12.9591,
+   "lon": 77.6974
+  },
+  {
+   "name": "HSR Layout",
+   "lat": 12.9116,
+   "lon": 77.6389
+  },
+  {
+   "name": "Electronic City",
+   "lat": 12.8452,
+   "lon": 77.6602
+  },
+  {
+   "name": "Banashankari",
+   "lat": 12.9255,
+   "lon": 77.5468
+  },
+  {
+   "name": "Yeshwanthpur",
+   "lat": 13.0285,
+   "lon": 77.5409
+  },
+  {
+   "name": "Silk Board",
+   "lat": 12.9177,
+   "lon": 77.6233
+  },
+  {
+   "name": "KR Puram",
+   "lat": 13.0012,
+   "lon": 77.696
+  },
+  {
+   "name": "Airport",
+   "lat": 13.1986,
+   "lon": 77.7066
+  },
+  {
+   "name": "Rajajinagar",
+   "lat": 12.991,
+   "lon": 77.552
+  }
+ ],
+ "edges": [
+  {
+   "a": "Majestic",
+   "b": "MG Road",
+   "speed": 30,
+   "traffic": 1.6
+  },
+  {
+   "a": "Majestic",
+   "b": "Malleshwaram",
+   "speed": 35,
+   "traffic": 1.3
+  },
+  {
+   "a": "Majestic",
+   "b": "Rajajinagar",
+   "speed": 35,
+   "traffic": 1.4
+  },
+  {
+   "a": "Majestic",
+   "b": "Lalbagh",
+   "speed": 30,
+   "traffic": 1.5
+  },
+  {
+   "a": "Majestic",
+   "b": "Jayanagar",
+   "speed": 30,
+   "traffic": 1.5
+  },
+  {
+   "a": "MG Road",
+   "b": "Indiranagar",
+   "speed": 35,
+   "traffic": 1.8
+  },
+  {
+   "a": "MG Road",
+   "b": "Koramangala",
+   "speed": 30,
+   "traffic": 1.9
+  },
+  {
+   "a": "MG Road",
+   "b": "Hebbal",
+   "speed": 40,
+   "traffic": 1.8
+  },
+  {
+   "a": "Indiranagar",
+   "b": "Marathahalli",
+   "speed": 40,
+   "traffic": 2.0
+  },
+  {
+   "a": "Indiranagar",
+   "b": "KR Puram",
+   "speed": 40,
+   "traffic": 1.7
+  },
+  {
+   "a": "Marathahalli",
+   "b": "Whitefield",
+   "speed": 45,
+   "traffic": 1.8
+  },
+  {
+   "a": "KR Puram",
+   "b": "Whitefield",
+   "speed": 50,
+   "traffic": 1.5
+  },
+  {
+   "a": "Koramangala",
+   "b": "HSR Layout",
+   "speed": 35,
+   "traffic": 2.0
+  },
+  {
+   "a": "Koramangala",
+   "b": "Silk Board",
+   "speed": 35,
+   "traffic": 2.3
+  },
+  {
+   "a": "Koramangala",
+   "b": "Jayanagar",
+   "speed": 30,
+   "traffic": 1.6
+  },
+  {
+   "a": "HSR Layout",
+   "b": "Silk Board",
+   "speed": 35,
+   "traffic": 2.2
+  },
+  {
+   "a": "HSR Layout",
+   "b": "Marathahalli",
+   "speed": 40,
+   "traffic": 2.0
+  },
+  {
+   "a": "Jayanagar",
+   "b": "Banashankari",
+   "speed": 35,
+   "traffic": 1.3
+  },
+  {
+   "a": "Jayanagar",
+   "b": "Lalbagh",
+   "speed": 30,
+   "traffic": 1.3
+  },
+  {
+   "a": "Malleshwaram",
+   "b": "Hebbal",
+   "speed": 45,
+   "traffic": 1.5
+  },
+  {
+   "a": "Malleshwaram",
+   "b": "Yeshwanthpur",
+   "speed": 40,
+   "traffic": 1.3
+  },
+  {
+   "a": "Rajajinagar",
+   "b": "Yeshwanthpur",
+   "speed": 40,
+   "traffic": 1.2
+  },
+  {
+   "a": "Hebbal",
+   "b": "KR Puram",
+   "speed": 50,
+   "traffic": 1.7
+  },
+  {
+   "a": "Banashankari",
+   "b": "Silk Board",
+   "speed": 40,
+   "traffic": 1.8
+  },
+  {
+   "a": "Silk Board",
+   "b": "Electronic City",
+   "speed": 70,
+   "traffic": 1.4,
+   "toll": true
+  },
+  {
+   "a": "Hebbal",
+   "b": "Airport",
+   "speed": 80,
+   "traffic": 1.2,
+   "toll": true
+  }
+ ]
+}

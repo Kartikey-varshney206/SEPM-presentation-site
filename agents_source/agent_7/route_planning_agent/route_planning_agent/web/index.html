@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Planning Agent</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f5f6f8;color:#222}
+header{background:#1f4e79;color:#fff;padding:12px 16px;font-size:18px}
+main{display:flex;flex-wrap:wrap;gap:12px;padding:12px}
+.panel{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;flex:1 1 280px;max-width:360px}
+select,input,button{width:100%;padding:8px;margin:4px 0 8px;box-sizing:border-box;font-size:14px}
+button{background:#1f4e79;color:#fff;border:0;border-radius:6px;cursor:pointer}
+button.alt{background:#8a2b2b}
+canvas{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0002;flex:2 1 460px;max-width:100%}
+#out{white-space:pre-wrap;font-size:14px}
+</style></head><body>
+<header>Route Planning Agent</header>
+<main>
+<div class="panel">
+ <label>Start</label><select id="s"></select>
+ <label>Destination</label><select id="e"></select>
+ <label>Via stops (comma separated)</label><input id="via" placeholder="Koramangala, Indiranagar">
+ <label>Optimise for</label><select id="mode"><option value="time">Fastest</option><option value="distance">Shortest</option></select>
+ <label><input type="checkbox" id="tolls" style="width:auto"> Avoid tolls</label>
+ <label><input type="checkbox" id="rt" style="width:auto"> Round trip</label>
+ <button onclick="go()">Find route</button>
+ <hr><b>Simulate events</b>
+ <select id="ea"></select><select id="eb"></select>
+ <button class="alt" onclick="ev('close')">Close road</button>
+ <button class="alt" onclick="ev('traffic')">Heavy traffic (x3)</button>
+ <button onclick="ev('clear')">Clear road</button>
+ <div id="out"></div>
+</div>
+<canvas id="c" width="720" height="560"></canvas>
+</main>
+<script>
+let G,route=[];const c=document.getElementById('c'),x=c.getContext('2d');
+const $=i=>document.getElementById(i);
+async function load(){G=await (await fetch('/api/graph')).json();
+ const names=Object.keys(G.nodes).sort();
+ for(const id of ['s','e','ea','eb'])$(id).innerHTML=names.map(n=>`<option>${n}</option>`).join('');
+ $('e').selectedIndex=1;$('eb').selectedIndex=1;draw();}
+function P(n){const v=Object.values(G.nodes),la=v.map(p=>p[0]),lo=v.map(p=>p[1]);
+ const [a,b]=G.nodes[n];return[40+(b-Math.min(...lo))/(Math.max(...lo)-Math.min(...lo))*(c.width-80),
+ c.height-40-(a-Math.min(...la))/(Math.max(...la)-Math.min(...la))*(c.height-80)];}
+function draw(){x.clearRect(0,0,c.width,c.height);
+ for(const e of G.edges){const[a,b]=[P(e.a),P(e.b)];x.beginPath();x.moveTo(...a);x.lineTo(...b);
+  x.lineWidth=2;x.setLineDash(e.closed?[6,6]:[]);
+  x.strokeStyle=e.closed?'#c00':e.traffic>=2.5?'#e67e00':e.toll?'#8e44ad':'#aaa';x.stroke();}
+ x.setLineDash([]);x.strokeStyle='#1e9e4a';x.lineWidth=6;x.beginPath();
+ route.forEach((n,i)=>{const p=P(n);i?x.lineTo(...p):x.moveTo(...p)});x.stroke();
+ x.font='12px system-ui';
+ for(const n in G.nodes){const p=P(n);x.fillStyle=route.includes(n)?'#1e9e4a':'#1f4e79';
+  x.beginPath();x.arc(...p,5,0,7);x.fill();x.fillStyle='#222';x.fillText(n,p[0]+8,p[1]-6);}}
+async function go(){const r=await (await fetch('/api/route',{method:'POST',body:JSON.stringify({
+ start:$('s').value,end:$('e').value,via:$('via').value.split(',').map(v=>v.trim()).filter(Boolean),
+ mode:$('mode').value,avoid_tolls:$('tolls').checked,round_trip:$('rt').checked})})).json();
+ if(r.error){$('out').textContent=r.error;route=[];}else{route=r.path;
+ $('out').textContent=`${r.path.join(' → ')}\n\n${r.distance_km} km · ${r.minutes} min · tolls: ${r.tolls}`;}draw();}
+async function ev(t){await fetch('/api/event',{method:'POST',body:JSON.stringify({type:t,a:$('ea').value,b:$('eb').value})});
+ await load();if(route.length)go();}
+load();
+</script></body></html>

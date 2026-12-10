@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bus Scheduling Agent: Live Dispatch Prototype</title>
+<meta name="claude:search" content="An interactive simulation of an AI bus scheduling agent on a 10-stop route. Buses move along a line, passengers queue at stops, and the agent sets frequency, holds buses to stop bunching, and reacts to a stadium crowd event. Resembles a transit control room or dispatcher dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf1;--card:#f8fafb;--ink:#13202b;--mute:#5b6b78;--line:#c5d0d8;--bus:#f2b705;--busink:#3a2c00;--bad:#d03a26;--good:#1b8556;--route:#13202b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161d;--card:#16212a;--ink:#e6edf2;--mute:#8fa1ae;--line:#2b3a46;--bad:#ff6b57;--good:#4cc790;--route:#e6edf2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161d;--card:#16212a;--ink:#e6edf2;--mute:#8fa1ae;--line:#2b3a46;--bad:#ff6b57;--good:#4cc790;--route:#e6edf2;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Barlow,"Segoe UI",Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:30px;font-weight:700;line-height:1.05}
+header p{margin:2px 0 0;color:var(--mute)}
+.clock{font-size:54px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+canvas{width:100%;height:210px;display:block}
+.plan{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin-top:6px}
+.plan b{color:var(--ink);font-weight:500}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.clock{font-size:42px}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-left:4px solid var(--bus);padding-left:10px}
+.stat .num{font-size:38px;font-weight:700;line-height:1}
+.stat span{color:var(--mute);font-size:13px}
+h2{font-size:20px;font-weight:700;margin-bottom:8px}
+#log{list-style:none;margin:0;padding:0;font-size:14px;min-height:190px}
+#log li{padding:5px 0;border-bottom:1px solid var(--line)}
+#log time{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+#log .hold{color:var(--bad)}#log .plan-c{color:var(--good)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;color:var(--mute)}
+label b{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--bus)}
+button{font:500 15px Barlow,Arial,sans-serif;padding:9px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--bus);border-color:var(--bus);color:var(--busink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--good);outline-offset:2px}
+.sw{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.sw input{width:20px;height:20px;accent-color:var(--good)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Bus scheduling agent</h1><p>Route 12, Terminal to Depot. The agent plans frequency, holds buses, and reacts to events.</p></div>
+  <div class="clock num" id="clock">07:00</div>
+</header>
+
+<section class="card">
+  <canvas id="cv" aria-label="Live route map with buses and waiting passengers"></canvas>
+  <div class="plan" id="plan"></div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Service quality</h2>
+    <div class="stats">
+      <div class="stat"><div class="num" id="mWait">0.0</div><span>Average wait (min)</span></div>
+      <div class="stat"><div class="num" id="mCv">0.00</div><span>Headway variation (lower is steadier)</span></div>
+      <div class="stat"><div class="num" id="mBunch">0%</div><span>Bunched buses</span></div>
+      <div class="stat"><div class="num" id="mWaiting">0</div><span>Passengers waiting now</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Agent decisions</h2>
+    <ul id="log"></ul>
+  </section>
+</div>
+
+<section class="card controls">
+  <label>Passenger demand: <b id="vDem">1.0×</b><input id="dem" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  <label>Buses in fleet: <b id="vFleet">12</b><input id="fleet" type="range" min="6" max="20" step="1" value="12"></label>
+  <label>Simulation speed: <b id="vSpd">6×</b><input id="spd" type="range" min="1" max="20" step="1" value="6"></label>
+  <label class="sw"><input id="ctl" type="checkbox" checked> Agent holds buses to keep spacing</label>
+  <div class="btns"><button class="primary" id="evt">Stadium match ends</button><button id="rst">Reset</button></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NAMES=["Terminal","Market","College","Hospital","Library","Park","Station","Stadium","Mall","Depot"];
+var N=NAMES.length, STAD=7, CAP=60, LOADMAX=0.85, VOT=2, TRIPCOST=250, TURN=10, MINTR=2, MAXTR=24;
+var BASE={5:80,6:200,7:520,8:700,9:480,10:300,11:260,12:280,13:270,14:260,15:330,16:480,17:690,18:740,19:520,20:330,21:220,22:140,23:80,24:60};
+var $=function(id){return document.getElementById(id)};
+var S;
+
+function gauss(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function rate(t){var h=(t/60)%24; if(h<5)h+=24; var a=BASE[Math.floor(h)]||60,b=BASE[Math.floor(h)+1]||a; return a+(b-a)*(h%1)}
+function fmt(t){t=Math.floor(t)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+
+function init(){
+  S={t:420,acc:[],stops:[],buses:[],idle:[],ret:[],lastDep:[],hist:[],ema:rate(420),n:8,nextDep:0,surge:0,
+     waitDone:0,boarded:0,log:[],id:0,warnedNoBus:false,nextPlan:0,holdLogAt:-99};
+  for(var i=0;i<N;i++){S.stops.push({w:0,ws:0});S.acc.push(0);S.lastDep.push(null)}
+  var f=+$("fleet").value; for(var k=1;k<=f;k++)S.idle.push(k);
+  say("Day starts. Fleet of "+f+" buses ready at the terminal.","plan-c");
+  S.n=optimise(S.ema); S.nextDep=0;
+}
+
+/* ---------- DECIDE: frequency optimiser (same logic as the Python version) ---------- */
+function optimise(d){
+  var fleet=+$("fleet").value, cycle=26+TURN, best=null, bc=1e18;
+  for(var n=MINTR;n<=MAXTR;n++){
+    if(n*CAP*LOADMAX<d) continue;
+    if(Math.ceil(n*cycle/60)>fleet) continue;
+    var c=d*(30/n)*VOT+n*TRIPCOST; if(c<bc){bc=c;best=n}
+  }
+  if(best===null) best=Math.max(MINTR,Math.min(MAXTR,Math.floor(fleet*60/cycle)));
+  return best;
+}
+function say(msg,cls){S.log.unshift({t:fmt(S.t),m:msg,c:cls||""}); if(S.log.length>7)S.log.pop()}
+
+/* ---------- SIMULATION ---------- */
+function arrivals(dt){
+  var r=rate(S.t)*(+$("dem").value), total=0;
+  for(var i=0;i<N;i++){
+    var lam=r/60/N*dt; if(S.surge>0&&i===STAD) lam+=20*dt;
+    S.acc[i]+=lam; var k=Math.floor(S.acc[i]); S.acc[i]-=k;
+    S.stops[i].w+=k; total+=k;
+  }
+  if(S.surge>0){S.surge-=dt; if(S.surge<=0)say("Crowd cleared. Returning to normal pattern.","plan-c")}
+  S.ema+= (total/dt*60 - S.ema)*Math.min(1,dt/15);
+  for(i=0;i<N;i++) S.stops[i].ws+=S.stops[i].w*dt;
+}
+function board(b){
+  var st=S.stops[b.s], alight=b.s===N-1?b.load:Math.round(b.load*0.25);
+  var nb=Math.min(st.w,CAP-(b.load-alight)), share=st.w>0?st.ws*nb/st.w:0;
+  S.waitDone+=share; S.boarded+=nb; st.ws-=share; st.w-=nb;
+  b.load=b.load-alight+nb; b.state="dwell"; b.timer=0.3+0.03*nb;
+}
+function busAt(s,self){return S.buses.some(function(o){return o!==self&&o.s===s&&(o.state==="dwell"||o.state==="hold")})}
+function depart(b){
+  S.lastDep[b.s]=S.t;
+  if(b.s===N-2){var h=S.hist; h.push(S.t); if(h.length>16)h.shift()}
+  if(b.s===N-1){b.state="done"; S.ret.push({id:b.id,t:TURN}); return}
+  b.state="move"; b.segT=b.timer=2*Math.exp(0.35*gauss()); b.x=b.s;
+}
+function step(dt){
+  S.t+=dt; arrivals(dt);
+  /* PERCEIVE + PREDICT + DECIDE every 5 sim minutes */
+  S.nextPlan-=dt;
+  if(S.nextPlan<=0){
+    S.nextPlan=5; var n=optimise(S.ema);
+    if(Math.abs(n-S.n)>=2||(n!==S.n&&S.surge>0)){
+      say("Demand estimate "+Math.round(S.ema)+"/h. Trips per hour "+S.n+" to "+n+" (headway "+(60/n).toFixed(1)+" min).","plan-c");
+    }
+    S.n=n;
+  }
+  /* ACT: dispatch */
+  S.nextDep-=dt;
+  if(S.nextDep<=0){
+    if(S.idle.length){
+      var id=S.idle.shift(); S.buses.push({id:id,s:0,x:0,load:0,state:"arrive",timer:0,segT:1}); S.warnedNoBus=false;
+    } else if(!S.warnedNoBus){say("No idle bus available for the next trip. Fleet is the limit.","hold"); S.warnedNoBus=true}
+    S.nextDep+=60/S.n;
+  }
+  var ctl=$("ctl").checked, target=60/S.n;
+  S.buses.forEach(function(b){
+    if(b.state==="arrive"||b.state==="queue"){ if(busAt(b.s,b)){b.state="queue"} else board(b) }
+    else if(b.state==="move"){ b.timer-=dt; b.x=b.s+1-Math.max(0,b.timer)/b.segT; if(b.timer<=0){b.s++; b.x=b.s; b.state="arrive"} }
+    else if(b.state==="dwell"){
+      b.timer-=dt;
+      if(b.timer<=0){
+        if(ctl&&b.s>0&&b.s<N-1&&S.lastDep[b.s]!==null){
+          var hold=Math.min(3,Math.max(0,S.lastDep[b.s]+0.8*target-S.t));
+          if(hold>0.1){b.state="hold";b.timer=hold;
+            if(hold>0.8&&S.t-S.holdLogAt>4){S.holdLogAt=S.t;say("Holding Bus "+b.id+" at "+NAMES[b.s]+" for "+Math.round(hold*60)+" s to restore spacing.","hold")}
+            return}
+        }
+        depart(b)
+      }
+    }
+    else if(b.state==="hold"){b.timer-=dt; if(b.timer<=0)depart(b)}
+  });
+  S.buses=S.buses.filter(function(b){return b.state!=="done"});
+  S.ret.forEach(function(r){r.t-=dt}); 
+  S.ret=S.ret.filter(function(r){if(r.t<=0){S.idle.push(r.id);return false}return true});
+}
+
+/* ---------- RENDER ---------- */
+var cv=$("cv"),cx=cv.getContext("2d");
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function draw(){
+  var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+  var pad=34,y=118,X=function(i){return pad+i*(W-2*pad)/(N-1)};
+  var ink=css("--ink"),mute=css("--mute"),bad=css("--bad"),bus=css("--bus"),route=css("--route"),busink=css("--busink");
+  cx.lineCap="round"; cx.strokeStyle=route; cx.lineWidth=5; cx.beginPath(); cx.moveTo(X(0),y); cx.lineTo(X(N-1),y); cx.stroke();
+  cx.font="12px Barlow,Arial,sans-serif"; cx.textAlign="center";
+  for(var i=0;i<N;i++){
+    var w=S.stops[i].w, bh=Math.min(70,w*1.4);
+    cx.fillStyle=w>25?bad:mute; cx.fillRect(X(i)-6,y-14-bh,12,bh);
+    cx.fillStyle=ink; cx.font="500 13px Barlow,Arial,sans-serif"; cx.fillText(w,X(i),y-20-bh);
+    cx.beginPath(); cx.arc(X(i),y,7,0,7); cx.fillStyle=css("--card"); cx.fill(); cx.lineWidth=3; cx.strokeStyle=route; cx.stroke();
+    cx.fillStyle=i===STAD&&S.surge>0?bad:mute; cx.font="12px Barlow,Arial,sans-serif";
+    if(W>640||i===0||i===N-1||i===STAD) cx.fillText(NAMES[i],X(i),y+30);
+  }
+  S.buses.forEach(function(b){
+    var bx=X(Math.min(b.x===undefined?b.s:b.x,N-1)), by=y-34+(b.state==="queue"?-14:0);
+    cx.fillStyle=bus; cx.beginPath(); cx.roundRect?cx.roundRect(bx-15,by,30,17,4):cx.rect(bx-15,by,30,17); cx.fill();
+    if(b.state==="hold"){cx.strokeStyle=bad;cx.lineWidth=3;cx.stroke()}
+    cx.fillStyle=busink; cx.font="700 12px Barlow,Arial,sans-serif"; cx.fillText(b.id,bx,by+13);
+    cx.fillStyle=ink; cx.font="11px Barlow,Arial,sans-serif"; cx.fillText(b.load+"/"+CAP,bx,by+30);
+  });
+  cx.textAlign="left"; cx.fillStyle=mute; cx.font="12px Barlow,Arial,sans-serif";
+  cx.fillText("Bars show passengers waiting. Red outline: bus being held. Number below a bus: load.",pad-20,H-8);
+}
+function ui(){
+  $("clock").textContent=fmt(S.t);
+  var h=S.hist, hw=[]; for(var i=1;i<h.length;i++)hw.push(h[i]-h[i-1]);
+  var cvv=0,bun=0;
+  if(hw.length>2){var m=hw.reduce(function(a,b){return a+b})/hw.length;
+    cvv=Math.sqrt(hw.reduce(function(a,b){return a+(b-m)*(b-m)},0)/hw.length)/m;
+    bun=hw.filter(function(x){return x<0.3*m}).length/hw.length}
+  $("mWait").textContent=(S.boarded?S.waitDone/S.boarded:0).toFixed(1);
+  $("mCv").textContent=cvv.toFixed(2);
+  $("mBunch").textContent=Math.round(bun*100)+"%";
+  $("mWaiting").textContent=S.stops.reduce(function(a,s){return a+s.w},0);
+  $("plan").innerHTML="<span>Demand estimate <b>"+Math.round(S.ema)+"/h</b></span><span>Plan <b>"+S.n+" trips/h</b> (every "+(60/S.n).toFixed(1)+" min)</span><span>Buses on route <b>"+S.buses.length+"</b></span><span>Idle at terminal <b>"+S.idle.length+"</b></span>";
+  $("log").innerHTML=S.log.map(function(l){return '<li class="'+l.c+'"><time>'+l.t+"</time>"+l.m+"</li>"}).join("");
+}
+
+/* ---------- LOOP + CONTROLS ---------- */
+var last=0,uiT=0;
+function frame(ts){
+  var dt=Math.min(0.1,(ts-last)/1000||0); last=ts;
+  var sim=dt*(+$("spd").value), k=Math.ceil(sim/0.05);
+  for(var i=0;i<k;i++)step(sim/k);
+  draw(); uiT+=dt; if(uiT>0.25){uiT=0;ui()}
+  requestAnimationFrame(frame);
+}
+function bind(id,out,suf){$(id).addEventListener("input",function(){$(out).textContent=$(id).value+suf})}
+bind("dem","vDem","×"); bind("fleet","vFleet",""); bind("spd","vSpd","×");
+$("dem").addEventListener("input",function(){$("vDem").textContent=(+$("dem").value).toFixed(1)+"×"});
+$("fleet").addEventListener("change",function(){init()});
+$("ctl").addEventListener("change",function(){S.waitDone=0;S.boarded=0;S.hist=[];say($("ctl").checked?"Holding control switched on. Statistics restarted.":"Holding control switched off. Statistics restarted.","plan-c")});
+$("evt").addEventListener("click",function(){S.surge=20;say("Event: match ends at the Stadium. About 400 extra riders expected over 20 min.","hold")});
+$("rst").addEventListener("click",init);
+init(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

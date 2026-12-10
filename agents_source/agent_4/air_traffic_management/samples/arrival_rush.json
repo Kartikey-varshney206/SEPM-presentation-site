@@ -1,0 +1,20 @@
+{
+  "airport": {"icao": "XSIM", "name": "Simulation International (fictional)", "elevation_ft": 120},
+  "runways": [{"id": "27", "heading": 270, "status": "open"}, {"id": "09", "heading": 90, "status": "open"}],
+  "weather": {"wind_dir": 280, "wind_kt": 9, "gust_kt": 9, "visibility_m": 9000, "ceiling_ft": 3500,
+              "notes": "Light rain showers"},
+  "aircraft": [
+    {"callsign": "ORB1", "type": "A388", "x_nm": 22, "y_nm": 4, "altitude_ft": 7000, "target_altitude_ft": 4000,
+     "heading": 260, "speed_kt": 220, "phase": "arrival", "squawk": "5101"},
+    {"callsign": "GLD7", "type": "C172", "x_nm": 14, "y_nm": -6, "altitude_ft": 3000, "heading": 290,
+     "speed_kt": 100, "phase": "arrival", "squawk": "5102", "remarks": "VFR training flight requesting full stop"},
+    {"callsign": "SKY330", "type": "B738", "x_nm": 25, "y_nm": -10, "altitude_ft": 9000, "target_altitude_ft": 5000,
+     "heading": 290, "speed_kt": 250, "phase": "arrival", "squawk": "5103"},
+    {"callsign": "NRD402", "type": "B77W", "x_nm": 30, "y_nm": 12, "altitude_ft": 10000, "target_altitude_ft": 6000,
+     "heading": 250, "speed_kt": 250, "phase": "arrival", "squawk": "5104"},
+    {"callsign": "AER19", "type": "AT76", "x_nm": 18, "y_nm": 10, "altitude_ft": 6000, "target_altitude_ft": 4000,
+     "heading": 240, "speed_kt": 200, "phase": "arrival", "squawk": "5105"},
+    {"callsign": "BLU55", "type": "A21N", "x_nm": 35, "y_nm": -2, "altitude_ft": 11000, "target_altitude_ft": 7000,
+     "heading": 270, "speed_kt": 260, "phase": "arrival", "squawk": "5106"}
+  ]
+}

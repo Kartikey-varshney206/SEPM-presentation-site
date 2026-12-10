@@ -1,0 +1,112 @@
+AIRCRAFT MAINTENANCE AGENT - FLEET HEALTH REPORT
+Generated: 2026-12-10 15:16 UTC
+Components assessed: 100  |  CRITICAL: 8  HIGH: 15  MEDIUM: 11  LOW: 66
+==============================================================================
+[CRITICAL] N100AX hydraulic_pump         unit U0173 P(fail<=30cyc)=1.00  RUL~4 cyc
+           evidence: case_drain_flow_lpm +22.6 tol vs baseline; fluid_temp_c +16.1 tol vs baseline; outlet_pressure_psi -16.0 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace hydraulic pump, flush system, check filters.
+[CRITICAL] N118AX landing_gear_actuator  unit U0210 P(fail<=30cyc)=1.00  RUL~6 cyc
+           evidence: position_error_mm +13.6 tol vs baseline; extension_time_s +12.3 tol vs baseline; seal_leak_ml_min +12.2 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace actuator/seals, perform gear swing test.
+[CRITICAL] N121AX landing_gear_actuator  unit U0279 P(fail<=30cyc)=1.00  RUL~7 cyc
+           evidence: position_error_mm +18.1 tol vs baseline; extension_time_s +14.7 tol vs baseline; seal_leak_ml_min +14.5 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace actuator/seals, perform gear swing test.
+[CRITICAL] N115AX landing_gear_actuator  unit U0212 P(fail<=30cyc)=1.00  RUL~9 cyc
+           evidence: position_error_mm +13.1 tol vs baseline; seal_leak_ml_min +11.3 tol vs baseline; extension_time_s +10.8 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace actuator/seals, perform gear swing test.
+[CRITICAL] N127AX landing_gear_actuator  unit U0269 P(fail<=30cyc)=1.00  RUL~10 cyc
+           evidence: position_error_mm +13.3 tol vs baseline; extension_time_s +12.3 tol vs baseline; seal_leak_ml_min +12.1 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace actuator/seals, perform gear swing test.
+[CRITICAL] N105AX engine                 unit U0083 P(fail<=30cyc)=1.00  RUL~10 cyc
+           evidence: egt_c +19.2 tol vs baseline; vibration_ips +17.0 tol vs baseline; oil_pressure_psi -9.6 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Borescope inspection, oil analysis, replace/overhaul engine module.
+[CRITICAL] N101AX engine                 unit U0079 P(fail<=30cyc)=1.00  RUL~11 cyc
+           evidence: egt_c +20.5 tol vs baseline; vibration_ips +18.1 tol vs baseline; oil_pressure_psi -11.7 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Borescope inspection, oil analysis, replace/overhaul engine module.
+[CRITICAL] N124AX hydraulic_pump         unit U0102 P(fail<=30cyc)=1.00  RUL~15 cyc
+           evidence: case_drain_flow_lpm +18.2 tol vs baseline; fluid_temp_c +13.0 tol vs baseline; outlet_pressure_psi -10.9 tol vs baseline
+           action (IMMEDIATELY): Ground aircraft. Replace hydraulic pump, flush system, check filters.
+[HIGH    ] N139AX landing_gear_actuator  unit U0263 P(fail<=30cyc)=0.99  RUL~15 cyc
+           evidence: position_error_mm +10.4 tol vs baseline; extension_time_s +9.0 tol vs baseline; seal_leak_ml_min +8.2 tol vs baseline
+           action (within 9 cycles): Replace seals/actuator within next 2 nights; perform leak check and swing test.
+[HIGH    ] N117AX landing_gear_actuator  unit U0278 P(fail<=30cyc)=0.99  RUL~18 cyc
+           evidence: position_error_mm +10.6 tol vs baseline; extension_time_s +9.1 tol vs baseline; seal_leak_ml_min +8.7 tol vs baseline
+           action (within 10 cycles): Replace seals/actuator within next 2 nights; perform leak check and swing test.
+[HIGH    ] N125AX brake_assembly         unit U0335 P(fail<=30cyc)=0.98  RUL~20 cyc
+           evidence: pad_thickness_mm -21.3 tol vs baseline; hydraulic_lag_ms +9.8 tol vs baseline; wheel_speed_diff_pct +9.2 tol vs baseline
+           action (within 11 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N125AX engine                 unit U0047 P(fail<=30cyc)=0.95  RUL~21 cyc
+           evidence: egt_c +15.4 tol vs baseline; vibration_ips +13.1 tol vs baseline; oil_pressure_psi -8.2 tol vs baseline
+           action (within 12 cycles): Schedule borescope + oil sample at next overnight stop; pre-position spare engine module.
+[HIGH    ] N102AX brake_assembly         unit U0318 P(fail<=30cyc)=0.91  RUL~22 cyc
+           evidence: pad_thickness_mm -17.9 tol vs baseline; wheel_speed_diff_pct +9.8 tol vs baseline; hydraulic_lag_ms +8.2 tol vs baseline
+           action (within 13 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N128AX landing_gear_actuator  unit U0205 P(fail<=30cyc)=0.99  RUL~23 cyc
+           evidence: position_error_mm +8.7 tol vs baseline; seal_leak_ml_min +7.3 tol vs baseline; extension_time_s +6.7 tol vs baseline
+           action (within 13 cycles): Replace seals/actuator within next 2 nights; perform leak check and swing test.
+[HIGH    ] N129AX brake_assembly         unit U0342 P(fail<=30cyc)=0.96  RUL~24 cyc
+           evidence: pad_thickness_mm -19.2 tol vs baseline; wheel_speed_diff_pct +9.0 tol vs baseline; hydraulic_lag_ms +8.5 tol vs baseline
+           action (within 14 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N101AX engine                 unit U0064 P(fail<=30cyc)=0.96  RUL~25 cyc
+           evidence: egt_c +12.4 tol vs baseline; vibration_ips +11.1 tol vs baseline; oil_pressure_psi -6.4 tol vs baseline
+           action (within 14 cycles): Schedule borescope + oil sample at next overnight stop; pre-position spare engine module.
+[HIGH    ] N127AX apu_starter            unit U0491 P(fail<=30cyc)=0.92  RUL~26 cyc
+           evidence: oil_debris_ppm +13.1 tol vs baseline; egt_peak_c +9.4 tol vs baseline; rpm_stability_pct -8.9 tol vs baseline
+           action (within 15 cycles): Replace starter at next overnight; sample oil for debris analysis.
+[HIGH    ] N134AX hydraulic_pump         unit U0181 P(fail<=30cyc)=0.95  RUL~26 cyc
+           evidence: case_drain_flow_lpm +15.6 tol vs baseline; outlet_pressure_psi -10.4 tol vs baseline; fluid_temp_c +10.0 tol vs baseline
+           action (within 15 cycles): Replace pump at next available maintenance slot; check case-drain filter for contamination.
+[HIGH    ] N117AX brake_assembly         unit U0317 P(fail<=30cyc)=0.98  RUL~26 cyc
+           evidence: pad_thickness_mm -19.7 tol vs baseline; wheel_speed_diff_pct +8.7 tol vs baseline; hydraulic_lag_ms +7.7 tol vs baseline
+           action (within 15 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N130AX brake_assembly         unit U0392 P(fail<=30cyc)=0.87  RUL~31 cyc
+           evidence: pad_thickness_mm -19.3 tol vs baseline; wheel_speed_diff_pct +8.4 tol vs baseline; hydraulic_lag_ms +7.9 tol vs baseline
+           action (within 18 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N123AX engine                 unit U0069 P(fail<=30cyc)=0.80  RUL~36 cyc
+           evidence: egt_c +13.1 tol vs baseline; vibration_ips +10.9 tol vs baseline; oil_pressure_psi -6.2 tol vs baseline
+           action (within 21 cycles): Schedule borescope + oil sample at next overnight stop; pre-position spare engine module.
+[HIGH    ] N130AX brake_assembly         unit U0362 P(fail<=30cyc)=0.80  RUL~42 cyc
+           evidence: pad_thickness_mm -10.1 tol vs baseline; hydraulic_lag_ms +3.7 tol vs baseline; wheel_speed_diff_pct +3.5 tol vs baseline
+           action (within 25 cycles): Replace brake pack at next turnaround; check wear pins and hydraulic response.
+[HIGH    ] N106AX apu_starter            unit U0451 P(fail<=30cyc)=0.51  RUL~49 cyc
+           evidence: oil_debris_ppm +7.4 tol vs baseline; start_time_s +5.5 tol vs baseline; rpm_stability_pct -5.0 tol vs baseline
+           action (within 29 cycles): Replace starter at next overnight; sample oil for debris analysis.
+[MEDIUM  ] N132AX brake_assembly         unit U0305 P(fail<=30cyc)=0.02  RUL~37 cyc
+           evidence: pad_thickness_mm -7.7 tol vs baseline; hydraulic_lag_ms +3.5 tol vs baseline; wheel_speed_diff_pct +3.4 tol vs baseline
+           action (within 22 cycles): Measure wear pins at next walk-around; stock replacement pads.
+[MEDIUM  ] N128AX brake_assembly         unit U0348 P(fail<=30cyc)=0.15  RUL~39 cyc
+           evidence: pad_thickness_mm -9.6 tol vs baseline; hydraulic_lag_ms +3.8 tol vs baseline; wheel_speed_diff_pct +3.7 tol vs baseline
+           action (within 23 cycles): Measure wear pins at next walk-around; stock replacement pads.
+[MEDIUM  ] N116AX landing_gear_actuator  unit U0239 P(fail<=30cyc)=0.49  RUL~39 cyc
+           evidence: position_error_mm +6.2 tol vs baseline; seal_leak_ml_min +5.4 tol vs baseline; actuator_pressure_psi -5.3 tol vs baseline
+           action (within 23 cycles): Add actuator leak check to next line maintenance.
+[MEDIUM  ] N103AX brake_assembly         unit U0353 P(fail<=30cyc)=0.25  RUL~41 cyc
+           evidence: pad_thickness_mm -11.2 tol vs baseline; hydraulic_lag_ms +4.9 tol vs baseline; brake_temp_c +4.9 tol vs baseline
+           action (within 24 cycles): Measure wear pins at next walk-around; stock replacement pads.
+[MEDIUM  ] N135AX apu_starter            unit U0473 P(fail<=30cyc)=0.15  RUL~42 cyc
+           evidence: oil_debris_ppm +10.1 tol vs baseline; rpm_stability_pct -7.0 tol vs baseline; start_time_s +6.3 tol vs baseline
+           action (within 24 cycles): Monitor start times each flight; schedule oil analysis.
+[MEDIUM  ] N113AX brake_assembly         unit U0378 P(fail<=30cyc)=0.10  RUL~43 cyc
+           evidence: pad_thickness_mm -8.9 tol vs baseline; hydraulic_lag_ms +4.4 tol vs baseline; wheel_speed_diff_pct +3.9 tol vs baseline
+           action (within 25 cycles): Measure wear pins at next walk-around; stock replacement pads.
+[MEDIUM  ] N104AX engine                 unit U0031 P(fail<=30cyc)=0.06  RUL~45 cyc
+           evidence: egt_c +11.0 tol vs baseline; vibration_ips +8.7 tol vs baseline; oil_pressure_psi -5.3 tol vs baseline
+           action (within 26 cycles): Increase trend monitoring to every flight; plan inspection at next A-check.
+[MEDIUM  ] N131AX engine                 unit U0091 P(fail<=30cyc)=0.36  RUL~46 cyc
+           evidence: egt_c +11.5 tol vs baseline; vibration_ips +10.0 tol vs baseline; oil_pressure_psi -6.1 tol vs baseline
+           action (within 27 cycles): Increase trend monitoring to every flight; plan inspection at next A-check.
+[MEDIUM  ] N127AX hydraulic_pump         unit U0156 P(fail<=30cyc)=0.08  RUL~52 cyc
+           evidence: case_drain_flow_lpm +8.2 tol vs baseline; outlet_pressure_psi -5.4 tol vs baseline; fluid_temp_c +5.1 tol vs baseline
+           action (within 31 cycles): Inspect fluid quality and filters at next line check; order replacement pump.
+[MEDIUM  ] N122AX brake_assembly         unit U0363 P(fail<=30cyc)=0.00  RUL~57 cyc
+           evidence: pad_thickness_mm -4.9 tol vs baseline; wheel_speed_diff_pct +2.1 tol vs baseline
+           action (within 34 cycles): Measure wear pins at next walk-around; stock replacement pads.
+[MEDIUM  ] N101AX apu_starter            unit U0484 P(fail<=30cyc)=0.05  RUL~60 cyc
+           evidence: oil_debris_ppm +5.0 tol vs baseline; egt_peak_c +4.2 tol vs baseline; rpm_stability_pct -3.6 tol vs baseline
+           action (within 35 cycles): Monitor start times each flight; schedule oil analysis.
+==============================================================================
+Simulation check (true remaining life is only known in the simulator):
+  CRITICAL n=  8  mean true RUL=   9.4  mean predicted RUL=   9.1
+  HIGH     n= 15  mean true RUL=  25.0  mean predicted RUL=  26.9
+  MEDIUM   n= 11  mean true RUL=  50.5  mean predicted RUL=  45.6
+  LOW      n= 66  mean true RUL= 100.2  mean predicted RUL= 105.2

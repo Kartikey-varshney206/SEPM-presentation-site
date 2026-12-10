@@ -1,0 +1,196 @@
+{
+  "seed": 42,
+  "simulated_minutes": 240,
+  "end_clock": "11:30",
+  "kpis": {
+    "clock": "11:30",
+    "weather": "CLEAR",
+    "congestion_index": 34.5,
+    "trip_requests": 257,
+    "trips_completed": 253,
+    "trips_cancelled": 0,
+    "passengers_waiting": 0,
+    "service_rate_pct": 100.0,
+    "avg_wait_min": 3.0,
+    "avg_trip_min": 6.3,
+    "fleet_utilization_pct": 25.0,
+    "incidents_total": 2,
+    "active_incidents": 0,
+    "avg_emergency_response_min": 1.0,
+    "avg_ev_battery_pct": 82.1,
+    "co2_avoided_kg": 82.24,
+    "forecast_next_5min": 2.59
+  },
+  "agents": {
+    "TrafficIntelligence": {
+      "congestion_index": 34.5,
+      "traffic_level": "FREE",
+      "roads_free/moderate/heavy/jammed": "120/0/0/0",
+      "hotspots": 0,
+      "signals_preempted_now": 0,
+      "avg_speed_kmh": 49.7
+    },
+    "RoutePlanning": {
+      "route_queries_total": 2217,
+      "avg_nodes_expanded": 9.8,
+      "closed_roads": 0,
+      "no_route_found": 0,
+      "congestion_penalty": 1.0
+    },
+    "FleetCoordination": {
+      "trips_assigned": 257,
+      "trips_completed": 253,
+      "passengers_waiting": 0,
+      "fleet_utilization_pct": 25.0,
+      "idle_vehicles": 12,
+      "rebalancing_moves": 99,
+      "reroutes_after_accidents": 2,
+      "assignments_refused(energy/claim)": 0
+    },
+    "SafetyMonitoring": {
+      "incidents_detected": 2,
+      "active_incidents": 0,
+      "avg_detection_delay_min": 1.0,
+      "false_alarms_filtered_by_cctv": 0,
+      "high_risk_roads": 0,
+      "avg_road_risk": 0.046,
+      "speed_advisory_kmh": "none"
+    },
+    "PredictiveAnalytics": {
+      "next_5min_city_demand": 2.59,
+      "last_5min_actual": 4,
+      "forecast_MAE_trips": 2.12,
+      "naive_baseline_MAE": 2.47,
+      "top_zones": "R0C5(0.82), R1C1(0.46), R5C3(0.46)",
+      "surge_zones": 0
+    },
+    "EmergencyManagement": {
+      "ambulance_dispatches": 2,
+      "incidents_cleared": 2,
+      "incidents_waiting_for_unit": 0,
+      "units_busy": "0/2",
+      "avg_response_time_min": 1.0,
+      "worst_response_time_min": 2
+    },
+    "EnergyManagement": {
+      "avg_ev_battery_pct": 82.1,
+      "evs_below_25pct": 0,
+      "charging_now/queued": "0/0",
+      "charge_sessions_scheduled": 12,
+      "charge_sessions_completed": 12,
+      "trips_refused_low_battery": 0,
+      "grid_energy_delivered_kwh": 269.9,
+      "charging_cost_inr": 2428.8,
+      "ice_fuel_used_litres": 62.44,
+      "co2_avoided_kg": 82.24,
+      "tariff": "NORMAL Rs9.0/kWh"
+    },
+    "DecisionMaking": {
+      "claims_granted": 368,
+      "claims_denied": 1,
+      "priority_overrides": 0,
+      "active_claims": 6,
+      "policy_routing_penalty": 1.0,
+      "policy_rebalancing": "ON",
+      "messages_coordinated": 2209
+    }
+  },
+  "bus": {
+    "messages_published": 2209,
+    "messages_by_topic": {
+      "traffic.update": 240,
+      "safety.update": 240,
+      "energy.charge_scheduled": 12,
+      "energy.update": 240,
+      "fleet.assigned": 257,
+      "trip.pickup": 255,
+      "vehicle.arrived": 533,
+      "trip.completed": 253,
+      "demand.forecast": 48,
+      "fleet.rebalanced": 99,
+      "energy.charge_completed": 12,
+      "policy.update": 6,
+      "road.blocked": 2,
+      "safety.incident_detected": 2,
+      "emergency.dispatched": 2,
+      "unit.arrived": 4,
+      "emergency.on_scene": 2,
+      "road.reopened": 2
+    },
+    "service_calls": {
+      "traffic.snapshot": 240,
+      "route.plan": 2233,
+      "decision.claim": 369,
+      "energy.can_serve": 257,
+      "decision.release": 321,
+      "traffic.preempt_signals": 2
+    }
+  },
+  "decision_log": [
+    {
+      "tick": 42,
+      "clock": "08:12",
+      "text": "POLICY: congestion index 75 -> routing penalty 2.5"
+    },
+    {
+      "tick": 58,
+      "clock": "08:28",
+      "text": "POLICY: 3 waiting vs 0 free vehicles -> rebalancing OFF"
+    },
+    {
+      "tick": 102,
+      "clock": "09:12",
+      "text": "POLICY: 0 waiting vs 2 free vehicles -> rebalancing ON"
+    },
+    {
+      "tick": 127,
+      "clock": "09:37",
+      "text": "CONFLICT on EV-01: EnergyManagement (CHARGE, p1) denied - FleetCoordination holds it for REBALANCE"
+    },
+    {
+      "tick": 137,
+      "clock": "09:47",
+      "text": "POLICY: congestion index 65 -> routing penalty 1.0"
+    },
+    {
+      "tick": 142,
+      "clock": "09:52",
+      "text": "POLICY: 3 waiting vs 0 free vehicles -> rebalancing OFF"
+    },
+    {
+      "tick": 153,
+      "clock": "10:03",
+      "text": "POLICY: 0 waiting vs 2 free vehicles -> rebalancing ON"
+    }
+  ],
+  "incidents": [
+    {
+      "id": 1,
+      "road": [
+        "R2C4",
+        "R2C5"
+      ],
+      "severity": 1,
+      "occurred": 56,
+      "detected": 57,
+      "dispatched": 57,
+      "arrived": 59,
+      "cleared": 66,
+      "unit": "AMB-2"
+    },
+    {
+      "id": 2,
+      "road": [
+        "R0C1",
+        "R0C2"
+      ],
+      "severity": 1,
+      "occurred": 69,
+      "detected": 70,
+      "dispatched": 70,
+      "arrived": 70,
+      "cleared": 77,
+      "unit": "AMB-1"
+    }
+  ]
+}

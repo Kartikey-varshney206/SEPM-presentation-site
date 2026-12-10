@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karnataka &amp; Bengaluru Transit Helper | Metro, BMTC &amp; KSRTC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #050811;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+    }
+    .transport-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: linear-gradient(180deg, #040710 0%, #091224 55%, #070c17 100%);
+    }
+    #transit-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 1;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.46) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#050811] text-slate-100 antialiased relative">
+
+  <!-- Interactive Transport Network Background (Metro & Bus Corridors in Motion) -->
+  <div class="transport-bg-wrap" aria-hidden="true">
+    <canvas id="transit-canvas"></canvas>
+  </div>
+
+  <!-- Clean Public Header -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#070b15]/75 border-b border-white/10 px-4 md:px-6 py-3.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-emerald-500 to-sky-500 flex items-center justify-center shadow-lg">
+          <i data-lucide="train-front" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-white">Karnataka Transit Helper</h1>
+          <p class="text-xs text-slate-400">Namma Metro, BMTC, KSRTC, NWKRTC, KKRTC &amp; Chigari BRTS</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchView('planner')" id="nav-planner"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+          <span>Route Finder</span>
+        </button>
+        <button onclick="switchView('routes')" id="nav-routes"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+          <span>All Karnataka Routes</span>
+        </button>
+        <button onclick="switchView('alerts')" id="nav-alerts"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Alerts &amp; Tips</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-4 md:p-6">
+
+    <!-- VIEW 1: INTERACTIVE ROUTE FINDER -->
+    <div id="view-planner" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Simple Public Trip Planner (No extra bottom clutter) -->
+      <section class="lg:col-span-5 glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
+            Plan Your Karnataka Trip
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Find Namma Metro, BMTC, KSRTC &amp; Chigari BRTS routes across Karnataka.</p>
+        </div>
+
+        <form onsubmit="searchFromTo(event)" class="flex flex-col gap-3">
+          <div class="relative flex flex-col gap-2">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">From</label>
+              <div class="flex flex-col gap-1.5">
+                <select id="origin-select" onchange="document.getElementById('origin-input').value=this.value"
+                  class="w-full bg-[#090d16] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 outline-none">
+                  <option value="Kengeri">Loading all stations...</option>
+                </select>
+                <input id="origin-input" list="blr-stops-list" type="text" value="Kengeri" required
+                  oninput="syncSelect('origin-select', this.value)"
+                  placeholder="Or type to search (e.g. Kengeri, Whitefield, Majestic)"
+                  class="w-full bg-[#090d16] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+              </div>
+            </div>
+
+            <button type="button" onclick="swapStops()" title="Swap From & To"
+              class="self-end -my-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center gap-1 transition">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+              <span>Swap</span>
+            </button>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">To</label>
+              <div class="flex flex-col gap-1.5">
+                <select id="dest-select" onchange="document.getElementById('dest-input').value=this.value"
+                  class="w-full bg-[#090d16] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-slate-200 outline-none">
+                  <option value="Jayanagar">Loading all stations...</option>
+                </select>
+                <input id="dest-input" list="blr-stops-list" type="text" value="Jayanagar" required
+                  oninput="syncSelect('dest-select', this.value)"
+                  placeholder="Or type to search (e.g. Jayanagar, Silk Board, MG Road)"
+                  class="w-full bg-[#090d16] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none">
+              </div>
+            </div>
+          </div>
+
+          <datalist id="blr-stops-list"></datalist>
+
+          <!-- Mode Filter Pills -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1.5">Travel Mode</label>
+            <div class="grid grid-cols-3 gap-1.5 bg-[#090d16] p-1 rounded-xl border border-slate-800">
+              <button type="button" onclick="setMode('all')" id="mode-all"
+                class="py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">All</button>
+              <button type="button" onclick="setMode('metro')" id="mode-metro"
+                class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Metro Only</button>
+              <button type="button" onclick="setMode('bus')" id="mode-bus"
+                class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">BMTC Only</button>
+            </div>
+          </div>
+
+          <!-- Accessibility Toggle -->
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none py-0.5">
+            <input type="checkbox" id="step-free-only" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-500">
+            <span>♿ Step-free / wheelchair-accessible stations only</span>
+          </label>
+
+          <button type="submit" id="find-btn"
+            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-sm font-semibold shadow-lg flex items-center justify-center gap-2 transition">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <span>Find Best Routes</span>
+          </button>
+        </form>
+
+        <!-- Quick Popular Trips -->
+        <div class="pt-3 border-t border-slate-800">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Popular Karnataka Trips</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="quickTrip('Kengeri','Jayanagar','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Kengeri → Jayanagar
+            </button>
+            <button type="button" onclick="quickTrip('Majestic (Kempegowda)','Mysuru','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Bengaluru → Mysuru
+            </button>
+            <button type="button" onclick="quickTrip('Hubballi','Dharwad','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Hubballi ↔ Dharwad BRTS
+            </button>
+            <button type="button" onclick="quickTrip('Majestic (Kempegowda)','Mangaluru','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Bengaluru → Mangaluru
+            </button>
+            <button type="button" onclick="quickTrip('Majestic (Kempegowda)','Kalaburagi','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Bengaluru → Kalaburagi
+            </button>
+            <button type="button" onclick="quickTrip('Jayanagar','Kempegowda International Airport','all')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#090d16] hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition">
+              Jayanagar → Airport
+            </button>
+          </div>
+        </div>
+
+        <!-- Ask a Natural Question -->
+        <form onsubmit="askRouteQuestion(event)" class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+          <label class="text-xs font-medium text-slate-400">Or ask in plain English</label>
+          <div class="flex gap-2">
+            <input id="ask-input" type="text" placeholder="e.g. metro routes from kengeri to jayanagar in bangalore"
+              class="flex-1 bg-[#090d16] border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+            <button type="submit" id="ask-btn"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              Ask
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Clean Interactive Route Cards (No code/JSON on the side) -->
+      <section class="lg:col-span-7 flex flex-col gap-4" id="results-panel">
+        <div id="results-header" class="glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="results-title" class="text-sm font-bold text-white">Kengeri → Jayanagar</h3>
+            <p id="results-subtitle" class="text-xs text-slate-400">Finding fastest Namma Metro &amp; BMTC options...</p>
+          </div>
+          <span id="results-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+            Live Schedule Guide
+          </span>
+        </div>
+
+        <div id="journey-cards" class="flex flex-col gap-3"></div>
+
+        <!-- Plain-Language Optimization Insight -->
+        <div id="planner-advice-card" class="hidden glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Commuter &amp; Route Optimization Tips
+          </h4>
+          <div id="planner-advice-body" class="text-xs text-slate-300 leading-relaxed space-y-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: ALL METRO & BMTC ROUTES EXPLORER -->
+    <div id="view-routes" class="hidden flex flex-col gap-4">
+      <div class="glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex-1 min-w-[240px]">
+          <input id="route-search-input" type="text" oninput="renderRoutesCatalog()"
+            placeholder="Search route number or area (e.g. 500D, 335E, 226M, Purple, Jayanagar, Whitefield)..."
+            class="w-full bg-[#090d16] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+        </div>
+        <div class="flex items-center gap-1.5 bg-[#090d16] p-1 rounded-xl border border-slate-800">
+          <button onclick="setCatalogFilter('all')" id="cat-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">All</button>
+          <button onclick="setCatalogFilter('metro')" id="cat-metro" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Metro</button>
+          <button onclick="setCatalogFilter('bmtc')" id="cat-bmtc" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">BMTC</button>
+          <button onclick="setCatalogFilter('ksrtc')" id="cat-ksrtc" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">KSRTC / BRTS</button>
+        </div>
+      </div>
+
+      <div id="routes-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- VIEW 3: ALERTS & ACCESSIBILITY TIPS -->
+    <div id="view-alerts" class="hidden flex flex-col gap-4">
+      <div class="glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+          Active Bengaluru Traffic &amp; Corridor Alerts
+        </h2>
+        <div id="alerts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="accessibility" class="w-4 h-4 text-cyan-400"></i>
+          Accessibility &amp; Transfer Notes
+        </h2>
+        <div id="accessibility-notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let networkData = null;
+    let selectedMode = 'all';
+    let catalogFilter = 'all';
+    let nextPickTarget = 'dest';
+
+    async function init() {
+      lucide.createIcons();
+      initTransportCanvas();
+      await loadNetwork();
+      await runJourneySearch('Kengeri', 'Jayanagar', 'all', false);
+    }
+
+    function pickStop(stopName) {
+      const originEl = document.getElementById('origin-input');
+      const destEl = document.getElementById('dest-input');
+      if (nextPickTarget === 'origin') {
+        originEl.value = stopName;
+        nextPickTarget = 'dest';
+      } else {
+        destEl.value = stopName;
+        nextPickTarget = 'origin';
+      }
+      switchView('planner');
+      if (originEl.value.trim() && destEl.value.trim() && originEl.value.trim() !== destEl.value.trim()) {
+        runJourneySearch(originEl.value.trim(), destEl.value.trim(), selectedMode, document.getElementById('step-free-only').checked);
+      }
+    }
+
+    function initTransportCanvas() {
+      const canvas = document.getElementById('transit-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = window.innerWidth;
+      let h = window.innerHeight;
+      let targetMx = 0, targetMy = 0, mx = 0, my = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', (e) => {
+        targetMx = (e.clientX / w - 0.5) * 16;
+        targetMy = (e.clientY / h - 0.5) * 8;
+      });
+
+      // Distant city skyline buildings (deterministic)
+      const buildings = Array.from({ length: 34 }, (_, i) => {
+        const bw = 38 + ((i * 29) % 58);
+        const bh = 70 + ((i * 67) % 190);
+        const bx = (i * 78) - 40;
+        const winRows = Math.floor(bh / 16);
+        const winCols = Math.max(2, Math.floor(bw / 14));
+        return { bx, bw, bh, winRows, winCols, seed: i * 17 };
+      });
+
+      // Smooth physics progress for approaching metro
+      // 0..1 cycle: glides smoothly in from left, slows gently near center-right, accelerates smoothly out
+      function metroEase(t) {
+        // Blend linear travel with smooth station deceleration plateau
+        const slowCenter = 0.5 + 0.14 * Math.sin((t - 0.5) * Math.PI * 2);
+        return t * 0.78 + (t - 0.09 * Math.sin(t * Math.PI * 2)) * 0.22;
+      }
+
+      function drawRoundRect(x, y, rw, rh, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + rw - r, y);
+        ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+        ctx.lineTo(x + rw, y + rh - r);
+        ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+        ctx.lineTo(x + r, y + rh);
+        ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawMetroTrain(xFront, trackY, dir, accentColor, scale, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const carCount = 4;
+        const carW = 168 * scale;
+        const carH = 44 * scale;
+        const gap = 5 * scale;
+        const totalLen = carCount * carW + (carCount - 1) * gap;
+
+        // Flip horizontally if moving right-to-left
+        ctx.translate(xFront, trackY);
+        if (dir < 0) ctx.scale(-1, 1);
+
+        // Under-train shadow on track deck
+        const shGrad = ctx.createLinearGradient(-totalLen, 0, 20 * scale, 0);
+        shGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        shGrad.addColorStop(0.15, 'rgba(0,0,0,0.65)');
+        shGrad.addColorStop(1, 'rgba(0,0,0,0.75)');
+        ctx.fillStyle = shGrad;
+        ctx.fillRect(-totalLen - 10 * scale, -4 * scale, totalLen + 20 * scale, 8 * scale);
+
+        // Volumetric Headlight Beam casting ahead on the tracks
+        const beamLen = 280 * scale;
+        const beam = ctx.createLinearGradient(0, -14 * scale, beamLen, -2 * scale);
+        beam.addColorStop(0, 'rgba(224, 242, 254, 0.52)');
+        beam.addColorStop(0.35, 'rgba(186, 230, 253, 0.16)');
+        beam.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(-2 * scale, -18 * scale);
+        ctx.lineTo(beamLen, -42 * scale);
+        ctx.lineTo(beamLen, 4 * scale);
+        ctx.lineTo(-2 * scale, -10 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Draw cars from tail to nose
+        for (let c = carCount - 1; c >= 0; c--) {
+          const cx = -((c + 1) * carW + c * gap);
+          const cy = -carH - 7 * scale;
+          const isNose = c === 0;
+
+          // Bogies & wheels
+          [cx + 26 * scale, cx + carW - 26 * scale].forEach((wx) => {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(wx - 16 * scale, -9 * scale, 32 * scale, 6 * scale);
+            [-9 * scale, 9 * scale].forEach((wo) => {
+              ctx.beginPath();
+              ctx.arc(wx + wo, -4 * scale, 4.2 * scale, 0, Math.PI * 2);
+              ctx.fillStyle = '#334155';
+              ctx.fill();
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            });
+          });
+
+          // Roof HVAC pods & pantograph on car 1
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(cx + 24 * scale, cy - 3.5 * scale, 36 * scale, 3.5 * scale);
+          ctx.fillRect(cx + carW - 60 * scale, cy - 3.5 * scale, 36 * scale, 3.5 * scale);
+          if (c === 1) {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.6 * scale;
+            ctx.beginPath();
+            ctx.moveTo(cx + carW * 0.5 - 12 * scale, cy - 3 * scale);
+            ctx.lineTo(cx + carW * 0.5 + 4 * scale, cy - 15 * scale);
+            ctx.lineTo(cx + carW * 0.5 - 10 * scale, cy - 26 * scale);
+            ctx.moveTo(cx + carW * 0.5 - 22 * scale, cy - 26 * scale);
+            ctx.lineTo(cx + carW * 0.5 + 4 * scale, cy - 26 * scale);
+            ctx.stroke();
+          }
+
+          // Metallic stainless-steel body
+          const bodyGrad = ctx.createLinearGradient(0, cy, 0, cy + carH);
+          bodyGrad.addColorStop(0, '#e2e8f0');
+          bodyGrad.addColorStop(0.28, '#cbd5e1');
+          bodyGrad.addColorStop(0.65, '#94a3b8');
+          bodyGrad.addColorStop(1, '#475569');
+          ctx.fillStyle = bodyGrad;
+
+          if (isNose) {
+            // Aerodynamic sloped Metro nose cone
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + carW - 36 * scale, cy);
+            ctx.bezierCurveTo(cx + carW - 8 * scale, cy + 2 * scale, cx + carW + 6 * scale, cy + carH * 0.55, cx + carW, cy + carH);
+            ctx.lineTo(cx, cy + carH);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            drawRoundRect(cx, cy, carW, carH, 4 * scale);
+            ctx.fill();
+          }
+
+          // Namma Metro colored livery stripe
+          ctx.save();
+          if (isNose) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + carW - 36 * scale, cy);
+            ctx.bezierCurveTo(cx + carW - 8 * scale, cy + 2 * scale, cx + carW + 6 * scale, cy + carH * 0.55, cx + carW, cy + carH);
+            ctx.lineTo(cx, cy + carH);
+            ctx.closePath();
+            ctx.clip();
+          }
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(cx, cy + carH * 0.60, carW + 8 * scale, 5.5 * scale);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(cx, cy + carH * 0.76, carW + 8 * scale, 2.5 * scale);
+          ctx.restore();
+
+          // Warm illuminated passenger windows
+          const winY = cy + 9 * scale;
+          const winH = 14 * scale;
+          const winCount = isNose ? 4 : 5;
+          for (let wi = 0; wi < winCount; wi++) {
+            const wx = cx + 10 * scale + wi * 29 * scale;
+            const ww = 21 * scale;
+            const wGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+            wGrad.addColorStop(0, '#fef3c7');
+            wGrad.addColorStop(1, '#fbbf24');
+            ctx.fillStyle = wGrad;
+            drawRoundRect(wx, winY, ww, winH, 2.5 * scale);
+            ctx.fill();
+            // Subtle window frame reflection
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+            ctx.lineWidth = 1.2 * scale;
+            ctx.stroke();
+          }
+
+          // Windshield & LED Headlight on Nose Car
+          if (isNose) {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(cx + carW - 34 * scale, cy + 5 * scale);
+            ctx.quadraticCurveTo(cx + carW - 12 * scale, cy + 8 * scale, cx + carW - 4 * scale, cy + 23 * scale);
+            ctx.lineTo(cx + carW - 26 * scale, cy + 23 * scale);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing LED headlight
+            ctx.beginPath();
+            ctx.arc(cx + carW - 4 * scale, cy + carH - 11 * scale, 3.8 * scale, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+
+          // Car coupler
+          if (c < carCount - 1) {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(cx - gap, cy + 6 * scale, gap, carH - 8 * scale);
+          }
+        }
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      let cycle1 = 0.05;
+      let cycle2 = 0.62;
+
+      function draw(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        // Smooth cursor parallax damping
+        mx += (targetMx - mx) * Math.min(1, dt * 4);
+        my += (targetMy - my) * Math.min(1, dt * 4);
+
+        cycle1 = (cycle1 + dt * 0.068) % 1; // ~14.7s silky pass
+        cycle2 = (cycle2 + dt * 0.052) % 1; // ~19.2s opposing pass
+
+        ctx.clearRect(0, 0, w, h);
+
+        const horizonY = h * 0.54 + my * 0.4;
+
+        // 1. Distant City Skyline Silhouette + Soft Lights
+        ctx.save();
+        buildings.forEach((b) => {
+          const x = ((b.bx + mx * 0.35) % (w + 180)) - 90;
+          const y = horizonY - b.bh * 1.15;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(x, y, b.bw * 1.15, b.bh * 1.15 + 120);
+          for (let r = 0; r < b.winRows; r += 2) {
+            for (let c = 0; c < b.winCols; c++) {
+              if (((b.seed + r * 7 + c * 13) % 5) === 0) {
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+                ctx.fillRect(x + 6 + c * 14, y + 8 + r * 16, 6, 8);
+              }
+            }
+          }
+        });
+        ctx.restore();
+
+        // 2. Background Elevated Track & Distant Metro (Green Line moving right-to-left)
+        const farTrackY = horizonY - 72 + my * 0.6;
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.6)';
+        ctx.fillRect(0, farTrackY, w, 12);
+        const xFar = (w + 900) - metroEase(cycle2) * (w + 1900);
+        drawMetroTrain(xFar, farTrackY, -1, '#16a34a', 1.15, 0.72);
+
+        // 3. Foreground Elevated Metro Viaduct, Pillars & Catenary Wire
+        const mainTrackY = horizonY + 48 + my;
+        // Concrete piers
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        for (let px = ((mx * 1.1) % 280) - 60; px < w + 140; px += 280) {
+          ctx.fillRect(px - 18, mainTrackY + 24, 36, h - mainTrackY);
+          // Subtle pier cap
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+          ctx.fillRect(px - 36, mainTrackY + 18, 72, 10);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        }
+
+        // Overhead catenary poles & wire
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, mainTrackY - 128);
+        ctx.lineTo(w, mainTrackY - 128);
+        ctx.stroke();
+
+        for (let px = ((mx * 1.1) % 320) - 40; px < w + 140; px += 320) {
+          ctx.fillStyle = 'rgba(51, 65, 85, 0.65)';
+          ctx.fillRect(px - 3, mainTrackY - 136, 6, 136);
+          ctx.fillRect(px - 3, mainTrackY - 130, 26, 3.5);
+        }
+
+        // Viaduct girder deck + glowing rail strip
+        const deckGrad = ctx.createLinearGradient(0, mainTrackY, 0, mainTrackY + 28);
+        deckGrad.addColorStop(0, '#475569');
+        deckGrad.addColorStop(0.3, '#1e293b');
+        deckGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = deckGrad;
+        ctx.fillRect(0, mainTrackY, w, 26);
+
+        // Track steel rail reflection
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+        ctx.fillRect(0, mainTrackY, w, 3);
+
+        // 4. Primary Approaching Namma Metro (Purple Line gliding smoothly left-to-right)
+        const xMain = -160 + metroEase(cycle1) * (w + 1500);
+        drawMetroTrain(xMain, mainTrackY, 1, '#9333ea', 1.75, 1.0);
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    function syncSelect(selectId, val) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const match = Array.from(sel.options).find(o => o.value.toLowerCase() === val.trim().toLowerCase());
+      if (match) sel.value = match.value;
+    }
+
+    async function loadNetwork() {
+      try {
+        const res = await fetch('/api/transit/network');
+        const payload = await res.json();
+        networkData = payload.network;
+        const stops = Object.keys(networkData.stops || {}).sort();
+        const datalist = document.getElementById('blr-stops-list');
+        datalist.innerHTML = stops.map(s => `<option value="${escapeHtml(s)}">`).join('');
+        const oSel = document.getElementById('origin-select');
+        const dSel = document.getElementById('dest-select');
+        const optsHtml = stops.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (oSel) { oSel.innerHTML = optsHtml; syncSelect('origin-select', document.getElementById('origin-input').value); }
+        if (dSel) { dSel.innerHTML = optsHtml; syncSelect('dest-select', document.getElementById('dest-input').value); }
+        renderRoutesCatalog();
+        renderAlerts();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function switchView(view) {
+      ['planner', 'routes', 'alerts'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        btn.className = v === view
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white flex items-center gap-1.5 transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1.5 transition';
+      });
+      lucide.createIcons();
+    }
+
+    function setMode(mode) {
+      selectedMode = mode;
+      ['all', 'metro', 'bus'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        btn.className = m === mode
+          ? 'py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition'
+          : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      });
+    }
+
+    function swapStops() {
+      const o = document.getElementById('origin-input');
+      const d = document.getElementById('dest-input');
+      const tmp = o.value;
+      o.value = d.value;
+      d.value = tmp;
+      syncSelect('origin-select', o.value);
+      syncSelect('dest-select', d.value);
+    }
+
+    function quickTrip(origin, dest, mode) {
+      document.getElementById('origin-input').value = origin;
+      document.getElementById('dest-input').value = dest;
+      syncSelect('origin-select', origin);
+      syncSelect('dest-select', dest);
+      setMode(mode);
+      runJourneySearch(origin, dest, mode, document.getElementById('step-free-only').checked);
+    }
+
+    async function searchFromTo(e) {
+      e.preventDefault();
+      const origin = document.getElementById('origin-input').value.trim();
+      const dest = document.getElementById('dest-input').value.trim();
+      const stepFree = document.getElementById('step-free-only').checked;
+      await runJourneySearch(origin, dest, selectedMode, stepFree);
+    }
+
+    async function runJourneySearch(origin, dest, mode, stepFree) {
+      const btn = document.getElementById('find-btn');
+      btn.disabled = true;
+      try {
+        const params = new URLSearchParams({ origin, destination: dest, mode, step_free_only: stepFree });
+        const res = await fetch(`/api/transit/journey?${params.toString()}`);
+        const data = await res.json();
+        renderJourneyResults(data, origin, dest);
+      } catch (e) {
+        alert('Could not fetch routes: ' + e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function askRouteQuestion(e) {
+      e.preventDefault();
+      const q = document.getElementById('ask-input').value.trim();
+      if (!q) return;
+      const btn = document.getElementById('ask-btn');
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ goal: q, auto_execute: true })
+        });
+        const task = await res.json();
+        // Extract journey or report results cleanly without raw code
+        let foundJourney = null;
+        let reportData = null;
+        (task.steps || []).forEach(s => {
+          const out = s.result && s.result.output;
+          if (!out) return;
+          if (out.journeys && out.origin_resolved) foundJourney = out;
+          if (out.journey_meta && out.journey_meta.found) foundJourney = out.journey_meta;
+          if (out.options) reportData = out;
+        });
+
+        if (foundJourney) {
+          if (foundJourney.origin_resolved) document.getElementById('origin-input').value = foundJourney.origin_resolved;
+          if (foundJourney.destination_resolved) document.getElementById('dest-input').value = foundJourney.destination_resolved;
+          renderJourneyResults(foundJourney, foundJourney.origin_resolved || q, foundJourney.destination_resolved || '');
+        } else {
+          document.getElementById('results-title').textContent = q;
+          document.getElementById('results-subtitle').textContent = 'Route optimization summary';
+          document.getElementById('journey-cards').innerHTML = '';
+        }
+
+        if (reportData) {
+          showAdviceCard(reportData);
+        }
+      } catch (err) {
+        alert('Error: ' + err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask';
+      }
+    }
+
+    function renderJourneyResults(data, rawOrigin, rawDest) {
+      const titleEl = document.getElementById('results-title');
+      const subEl = document.getElementById('results-subtitle');
+      const badgeEl = document.getElementById('results-badge');
+      const cardsEl = document.getElementById('journey-cards');
+      const adviceCard = document.getElementById('planner-advice-card');
+
+      if (!data.found || !data.journeys || data.journeys.length === 0) {
+        titleEl.textContent = `${rawOrigin} → ${rawDest}`;
+        const missing = (data.missing_stops || []).join(', ');
+        subEl.textContent = missing
+          ? `Could not match stop(s): ${missing}. Pick a station or area from the dropdown list.`
+          : 'No direct or 1-transfer route matched with current filters. Try switching Mode to "All".';
+        badgeEl.textContent = 'No Match';
+        cardsEl.innerHTML = `<div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Try selecting "All" modes or picking nearby major hubs like Majestic, Banashankari, KR Market, or Silk Board.</div>`;
+        adviceCard.classList.add('hidden');
+        return;
+      }
+
+      titleEl.textContent = `${data.origin_resolved} → ${data.destination_resolved}`;
+      subEl.textContent = `${data.journeys.length} practical route option(s) ranked by total travel time`;
+      badgeEl.textContent = `Fastest: ~${data.journeys[0].total_time_min} min`;
+
+      cardsEl.innerHTML = data.journeys.map((j, idx) => {
+        const isBest = idx === 0;
+        const legsHtml = j.legs.map((leg, lidx) => {
+          const stopsPreview = leg.stops.map((st, sidx) => {
+            const isEnd = sidx === 0 || sidx === leg.stops.length - 1;
+            return `<button type="button" onclick="pickStop('${escapeHtml(st)}')" title="Click to set as From/To" class="inline-flex items-center gap-1 hover:text-emerald-300 transition ${isEnd ? 'text-white font-semibold' : 'text-slate-400'}">
+              <span class="w-2 h-2 rounded-full" style="background:${leg.color}"></span>${escapeHtml(st)}
+            </button>`;
+          }).join('<span class="text-slate-600 mx-1">›</span>');
+
+          return `
+            <div class="p-3 rounded-xl bg-[#090d16] border border-slate-800/90 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:${leg.color}">${escapeHtml(leg.route_id)}</span>
+                  <span class="text-xs font-semibold text-slate-200">${escapeHtml(leg.from)} → ${escapeHtml(leg.to)}</span>
+                </div>
+                <span class="text-[11px] text-slate-400">${leg.stop_count} stops • ~${leg.travel_min} min • Every ${leg.headway_min} min</span>
+              </div>
+              <div class="text-[11px] leading-relaxed flex flex-wrap items-center gap-y-1">${stopsPreview}</div>
+            </div>
+          `;
+        }).join(j.interchange ? `<div class="text-[11px] text-amber-300 font-medium px-2 flex items-center gap-1.5"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> Change at <strong>${escapeHtml(j.interchange)}</strong> (~4 min walk)</div>` : '');
+
+        return `
+          <div class="glass-card bg-[#0f172a] border ${isBest ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4 shadow-lg flex flex-col gap-3 transition duration-200 hover:scale-[1.01]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${isBest ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">RECOMMENDED</span>' : ''}
+                <span class="text-sm font-bold text-white">${escapeHtml(j.type)}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-emerald-400">~${j.total_time_min} min</span>
+                <span class="text-slate-500">•</span>
+                <span class="text-slate-300">${j.transfers === 0 ? 'Direct' : j.transfers + ' transfer'}</span>
+                <span class="text-slate-500">•</span>
+                <span class="${j.step_free ? 'text-cyan-300' : 'text-amber-300'}">${j.step_free ? '♿ Step-Free' : '⚠️ Check Stairs'}</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">${legsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Contextual commuter tips
+      const best = data.journeys[0];
+      const tips = [];
+      if (best.interchange && best.interchange.includes('Majestic')) {
+        tips.push('At <strong>Majestic (Nadaprabhu Kempegowda)</strong>, follow Purple ↔ Green interchange signs (~4 min walk, elevator access available).');
+      }
+      if (data.origin_resolved === 'Kengeri' && data.destination_resolved === 'Jayanagar') {
+        tips.push('During weekday rush hours (08:30–11:00 & 17:30–20:30), <strong>Purple + Green Metro via Majestic</strong> (~41 min) avoids Mysuru Road delays on BMTC 226M.');
+        tips.push('If you prefer avoiding Majestic stairs/crowd, take <strong>BMTC MF-2 / 226M</strong> directly via RR Nagar and Banashankari.');
+      }
+      if (tips.length > 0) {
+        adviceCard.classList.remove('hidden');
+        document.getElementById('planner-advice-body').innerHTML = tips.map(t => `<p>• ${t}</p>`).join('');
+      } else {
+        adviceCard.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function showAdviceCard(reportData) {
+      const adviceCard = document.getElementById('planner-advice-card');
+      const body = document.getElementById('planner-advice-body');
+      const opt = reportData.options && reportData.options[0];
+      if (!opt) return;
+      adviceCard.classList.remove('hidden');
+      body.innerHTML = `
+        <p class="font-semibold text-white">${escapeHtml(opt.title)}</p>
+        <ul class="list-disc pl-4 space-y-1 text-slate-300">${(opt.changes || []).map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+        <p class="text-emerald-300"><strong>Expected benefit:</strong> ${escapeHtml(opt.estimated_effects?.travel_time_delta || '')} | ${escapeHtml(opt.estimated_effects?.crowding || '')}</p>
+        <p class="text-cyan-300"><strong>Accessibility &amp; Equity:</strong> ${escapeHtml(opt.equity_and_accessibility || '')}</p>
+      `;
+    }
+
+    function setCatalogFilter(mode) {
+      catalogFilter = mode;
+      ['all', 'metro', 'bmtc', 'ksrtc'].forEach(m => {
+        const btn = document.getElementById(`cat-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      });
+      renderRoutesCatalog();
+    }
+
+    function renderRoutesCatalog() {
+      if (!networkData) return;
+      const q = (document.getElementById('route-search-input')?.value || '').trim().toLowerCase();
+      const routes = Object.values(networkData.routes || {}).filter(r => {
+        if (catalogFilter === 'metro' && r.mode !== 'metro') return false;
+        if (catalogFilter === 'bmtc' && (r.mode !== 'bus' || r.agency)) return false;
+        if (catalogFilter === 'ksrtc' && !r.agency) return false;
+        if (!q) return true;
+        return r.id.toLowerCase().includes(q)
+          || r.name.toLowerCase().includes(q)
+          || (r.agency || '').toLowerCase().includes(q)
+          || (r.stops || []).some(s => s.toLowerCase().includes(q));
+      });
+
+      const grid = document.getElementById('routes-catalog-grid');
+      if (!routes.length) {
+        grid.innerHTML = '<div class="md:col-span-2 p-8 text-center text-xs text-slate-400 bg-[#0f172a] rounded-2xl border border-slate-800">No routes matched your search.</div>';
+        return;
+      }
+
+      grid.innerHTML = routes.map(r => {
+        const loadPct = r.peak_load_passengers && r.vehicle_capacity ? Math.round((r.peak_load_passengers / r.vehicle_capacity) * 100) : null;
+        const crowdLabel = loadPct > 100 ? `<span class="text-rose-400 font-semibold">Crowded (${loadPct}%)</span>` : `<span class="text-emerald-400">Normal (${loadPct || '--'}%)</span>`;
+        const clickableStops = (r.stops || []).map(s =>
+          `<button type="button" onclick="pickStop('${escapeHtml(s)}')" class="hover:text-emerald-300 underline-offset-2 hover:underline transition">${escapeHtml(s)}</button>`
+        ).join(' › ');
+        return `
+          <div class="glass-card bg-[#0f172a] border border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white" style="background:${r.color || '#0284c7'}">${escapeHtml(r.id)}</span>
+                <div>
+                  <div class="text-xs font-bold text-white">${escapeHtml(r.name)}</div>
+                  <div class="text-[11px] text-slate-400">${escapeHtml(r.agency || (r.mode === 'metro' ? 'Namma Metro' : 'BMTC'))} • ${escapeHtml(r.operating_hours || '')} • Every ${r.observed_peak_headway_min} min</div>
+                </div>
+              </div>
+              <div class="text-[11px]">${crowdLabel}</div>
+            </div>
+            <div class="text-[11px] text-slate-300 bg-[#090d16] p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">
+              <strong class="text-slate-400">Stops (${(r.stops || []).length} — click any stop to plan):</strong> ${clickableStops}
+            </div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(r.notes || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlerts() {
+      if (!networkData) return;
+      document.getElementById('alerts-list').innerHTML = (networkData.disruptions || []).map(d => `
+        <div class="p-4 rounded-xl bg-[#090d16] border border-slate-800 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-300">${escapeHtml(d.title)}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 uppercase">${escapeHtml(d.severity)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Routes: ${(d.affected_routes || []).join(', ')} • ${escapeHtml(d.window)}</div>
+          <div class="text-xs text-slate-200">${escapeHtml(d.impact)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('accessibility-notes-list').innerHTML = (networkData.transfers || []).map(t => `
+        <div class="p-4 rounded-xl bg-[#090d16] border border-slate-800 flex flex-col gap-1">
+          <div class="text-xs font-bold text-white">${escapeHtml(t.location_name)} (${escapeHtml(t.from_route)} ↔ ${escapeHtml(t.to_route)})</div>
+          <div class="text-xs ${t.step_free_transfer ? 'text-emerald-400' : 'text-amber-300'}">
+            ${t.step_free_transfer ? '♿ Step-free elevator/ramp transfer available' : '⚠️ Surface crossing lacks step-free alignment'}
+          </div>
+          <div class="text-[11px] text-slate-400">Walk time: ~${t.walk_time_min} min | Avg wait: ~${t.observed_avg_wait_min} min</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
