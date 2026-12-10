@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 import traceback
+import warnings
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -204,15 +205,48 @@ def _run_subprocess(
         return {"ok": False, "exit_code": -1, "stdout": "", "stderr": str(exc), "duration_ms": ms}
 
 
+def _build_pd_memo(agent, hist_all, recs_to_frame, pd, horizon: int, route: str = "") -> str:
+    hist = hist_all[hist_all["route_id"] == route] if route else hist_all
+    hist = hist.groupby("route_id", group_keys=False).tail(24 * 14)
+    forecast = agent.forecast(hist, horizon_hours=horizon)
+    recs = recs_to_frame(agent.recommend(forecast))
+    pd.set_option("display.width", 200, "display.max_colwidth", 70)
+    return (
+        recs.to_string(index=False)
+        + "\n\nStatus summary:\n"
+        + recs["status"].value_counts().to_string()
+    )
+
+
 def _get_warm_passenger_demand(src_dir: Path):
     if "2-2" not in _WARM:
         import pandas as pd
         sys.path.insert(0, str(src_dir))
         try:
             from src.agent import PassengerDemandAgent, recommendations_to_frame
-            agent = PassengerDemandAgent.load(str(src_dir / "models" / "demand_agent.joblib"))
+            model_path = src_dir / "models" / "demand_agent.joblib"
             hist = pd.read_csv(str(src_dir / "data" / "passenger_demand.csv"), parse_dates=["timestamp"])
-            _WARM["2-2"] = {"agent": agent, "hist": hist, "to_frame": recommendations_to_frame, "pd": pd, "memo": {}}
+            agent = None
+            if model_path.exists():
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")
+                        agent = PassengerDemandAgent.load(str(model_path))
+                        # Smoke check prediction to catch any cross-version sklearn incompatibility
+                        _build_pd_memo(agent, hist, recommendations_to_frame, pd, horizon=6, route="")
+                except Exception:
+                    agent = None
+            if agent is None:
+                agent = PassengerDemandAgent()
+                agent.train(hist)
+                try:
+                    agent.save(str(model_path))
+                except Exception:
+                    pass
+            memo = {}
+            for h in (6, 24):
+                memo[(h, "")] = _build_pd_memo(agent, hist, recommendations_to_frame, pd, horizon=h, route="")
+            _WARM["2-2"] = {"agent": agent, "hist": hist, "to_frame": recommendations_to_frame, "pd": pd, "memo": memo}
         finally:
             if str(src_dir) in sys.path:
                 sys.path.remove(str(src_dir))
@@ -356,17 +390,7 @@ def run_agent(agent_id: str, payload: Dict[str, Any] | None = None) -> Dict[str,
                 w = _get_warm_passenger_demand(src_dir)
                 key = (horizon, route)
                 if key not in w["memo"]:
-                    ag, hist_all, recs_to_frame, pd = w["agent"], w["hist"], w["to_frame"], w["pd"]
-                    hist = hist_all[hist_all["route_id"] == route] if route else hist_all
-                    hist = hist.groupby("route_id", group_keys=False).tail(24 * 14)
-                    forecast = ag.forecast(hist, horizon_hours=horizon)
-                    recs = recs_to_frame(ag.recommend(forecast))
-                    pd.set_option("display.width", 200, "display.max_colwidth", 70)
-                    w["memo"][key] = (
-                        recs.to_string(index=False)
-                        + "\n\nStatus summary:\n"
-                        + recs["status"].value_counts().to_string()
-                    )
+                    w["memo"][key] = _build_pd_memo(w["agent"], w["hist"], w["to_frame"], w["pd"], horizon=horizon, route=route)
                 print(w["memo"][key])
 
             res = _run_inprocess_callable(_exec_pd, cwd=src_dir)
@@ -1109,9 +1133,27 @@ def run_agent(agent_id: str, payload: Dict[str, Any] | None = None) -> Dict[str,
     return result
 
 
+def _extract_error_reason(res: Dict[str, Any]) -> str:
+    if res.get("error"):
+        return str(res["error"])
+    stderr = (res.get("stderr") or "").strip()
+    if stderr:
+        lines = [ln.strip() for ln in stderr.splitlines() if ln.strip()]
+        if lines:
+            return lines[-1][:260]
+    stdout = (res.get("stdout") or "").strip()
+    if stdout:
+        lines = [ln.strip() for ln in stdout.splitlines() if ln.strip()]
+        if lines:
+            return f"Exited with code {res.get('returncode', 1)}: {lines[-1][:220]}"
+    return f"Agent exited with non-zero code ({res.get('returncode', 1)})"
+
+
 def run_health_check() -> Dict[str, Any]:
-    """Run a quick live verification sweep on all uploaded agents and return updated counts."""
+    """Run a quick live verification sweep on all uploaded agents and return full diagnostics."""
+    t0 = time.perf_counter()
     results = []
+    failures = []
     for agent in get_subagents():
         if agent["status"] != "available":
             continue
@@ -1145,18 +1187,44 @@ def run_health_check() -> Dict[str, Any]:
         elif agent["runner"] == "ship_weather":
             payload = {"mode": "demo", "params": {"speed": 14}}
 
-        res = run_agent(agent["id"], payload)
-        results.append({
+        try:
+            res = run_agent(agent["id"], payload)
+        except Exception as exc:
+            res = {
+                "ok": False,
+                "duration_ms": 0,
+                "error": f"{type(exc).__name__}: {exc}",
+                "stderr": traceback.format_exc(),
+                "stdout": "",
+            }
+
+        ok = bool(res.get("ok"))
+        entry: Dict[str, Any] = {
             "id": agent["id"],
             "name": agent["name"],
-            "ok": bool(res.get("ok")),
+            "category_id": agent["category_id"],
+            "entry_file": agent.get("entry_file"),
+            "ok": ok,
             "duration_ms": res.get("duration_ms", 0),
-        })
+        }
+        if ok:
+            stdout = (res.get("stdout") or "").strip()
+            entry["summary"] = stdout.splitlines()[0][:140] if stdout else "OK"
+        else:
+            err_msg = _extract_error_reason(res)
+            entry["error"] = err_msg
+            entry["stderr"] = (res.get("stderr") or "")[-1800:]
+            entry["stdout"] = (res.get("stdout") or "")[-900:]
+            failures.append(entry)
+
+        results.append(entry)
 
     passed = sum(1 for r in results if r["ok"])
     return {
         "checked": len(results),
         "passed": passed,
         "failed": len(results) - passed,
+        "total_duration_ms": int((time.perf_counter() - t0) * 1000),
+        "failures": failures,
         "results": results,
     }

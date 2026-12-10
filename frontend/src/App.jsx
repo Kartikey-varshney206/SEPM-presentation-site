@@ -172,6 +172,8 @@ export default function App() {
   // Health sweep state
   const [sweeping, setSweeping] = useState(false)
   const [sweepReport, setSweepReport] = useState(null)
+  const [sweepError, setSweepError] = useState(null)
+  const [showAllSweepResults, setShowAllSweepResults] = useState(false)
 
   const loadedAgentRef = useRef(null)
   const typeTimerRef = useRef(null)
@@ -449,11 +451,18 @@ export default function App() {
   const handleHealthSweep = async () => {
     setSweeping(true)
     setSweepReport(null)
+    setSweepError(null)
     try {
       const res = await fetch(withApiBase('/api/health-check'), { method: 'POST' })
+      if (!res.ok) {
+        const txt = await res.text()
+        throw new Error(`HTTP ${res.status}: ${txt.slice(0, 240)}`)
+      }
       const data = await res.json()
       setSweepReport(data.report)
       await fetchCatalog(true)
+    } catch (err) {
+      setSweepError(err?.message || String(err))
     } finally {
       setSweeping(false)
     }
@@ -556,10 +565,158 @@ export default function App() {
               </div>
             </div>
 
+            {sweepError && (
+              <div
+                className="main-fn-box"
+                style={{
+                  marginBottom: 24,
+                  borderLeftColor: '#dc2626',
+                  background: '#fef2f2',
+                  color: '#991b1b',
+                }}
+              >
+                <div style={{ fontWeight: 700, marginBottom: 4 }}>Live Verification Request Failed</div>
+                <div className="mono" style={{ fontSize: '0.84rem' }}>{sweepError}</div>
+              </div>
+            )}
+
             {sweepReport && (
-              <div className="main-fn-box" style={{ marginBottom: 24, borderLeftColor: 'var(--emerald)' }}>
-                <strong>Live Verification Complete:</strong> {sweepReport.passed} / {sweepReport.checked}{' '}
-                uploaded subagents passed live execution ({sweepReport.failed} failed).
+              <div
+                className="main-fn-box"
+                style={{
+                  marginBottom: 24,
+                  borderLeftColor: sweepReport.failed > 0 ? '#dc2626' : 'var(--emerald)',
+                  background: sweepReport.failed > 0 ? '#fff5f5' : undefined,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <strong>Live Verification Complete:</strong> {sweepReport.passed} / {sweepReport.checked}{' '}
+                    uploaded subagents passed live execution (
+                    <span style={{ color: sweepReport.failed > 0 ? '#dc2626' : 'var(--emerald)', fontWeight: 700 }}>
+                      {sweepReport.failed} failed
+                    </span>
+                    ){sweepReport.total_duration_ms ? ` · ${(sweepReport.total_duration_ms / 1000).toFixed(1)}s` : ''}.
+                  </div>
+                  <button
+                    type="button"
+                    className="btn soft"
+                    style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                    onClick={() => setShowAllSweepResults((v) => !v)}
+                  >
+                    {showAllSweepResults ? 'Hide Checked List' : `Inspect All Checked (${sweepReport.checked})`}
+                  </button>
+                </div>
+
+                {sweepReport.failed > 0 && (
+                  <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#dc2626' }}>
+                      Failed Subagents &amp; Debug Diagnostics ({sweepReport.failed})
+                    </div>
+                    {(sweepReport.failures || (sweepReport.results || []).filter((r) => !r.ok)).map((f) => (
+                      <div
+                        key={f.id}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: 12,
+                          border: '1px solid #fecaca',
+                          background: '#ffffff',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                          <div>
+                            <strong style={{ color: '#991b1b' }}>{f.id} · {f.name}</strong>
+                            {f.entry_file && (
+                              <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-dim)', marginTop: 2 }}>
+                                Entry: {f.entry_file} · {f.duration_ms} ms
+                              </div>
+                            )}
+                          </div>
+                          {f.category_id && (
+                            <button
+                              type="button"
+                              className="btn soft"
+                              style={{ padding: '5px 10px', fontSize: '0.78rem' }}
+                              onClick={() => navigateTo('agent', f.category_id, f.id)}
+                            >
+                              Inspect Agent &rarr;
+                            </button>
+                          )}
+                        </div>
+                        <div
+                          className="mono"
+                          style={{
+                            marginTop: 8,
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            background: '#fef2f2',
+                            color: '#b91c1c',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          Reason: {f.error || 'Unknown execution error'}
+                        </div>
+                        {(f.stderr || f.stdout) && (
+                          <pre
+                            className="terminal"
+                            style={{
+                              marginTop: 8,
+                              marginBottom: 0,
+                              maxHeight: 180,
+                              overflow: 'auto',
+                              fontSize: '0.74rem',
+                              whiteSpace: 'pre-wrap',
+                            }}
+                          >
+                            {f.stderr ? `[stderr]\n${f.stderr}` : ''}
+                            {f.stderr && f.stdout ? '\n\n' : ''}
+                            {f.stdout ? `[stdout]\n${f.stdout}` : ''}
+                          </pre>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {showAllSweepResults && Array.isArray(sweepReport.results) && (
+                  <div
+                    style={{
+                      marginTop: 14,
+                      maxHeight: 260,
+                      overflowY: 'auto',
+                      borderTop: '1px solid var(--border-strong)',
+                      paddingTop: 10,
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                      gap: 8,
+                    }}
+                  >
+                    {sweepReport.results.map((r) => (
+                      <div
+                        key={r.id}
+                        style={{
+                          padding: '7px 10px',
+                          borderRadius: 8,
+                          border: `1px solid ${r.ok ? '#bbf7d0' : '#fecaca'}`,
+                          background: r.ok ? '#f0fdf4' : '#fef2f2',
+                          fontSize: '0.78rem',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 8,
+                        }}
+                      >
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <strong className="mono">{r.id}</strong> {r.name}
+                        </span>
+                        <span className="mono" style={{ color: r.ok ? '#15803d' : '#b91c1c', fontWeight: 700, flexShrink: 0 }}>
+                          {r.ok ? 'PASS' : 'FAIL'} · {r.duration_ms}ms
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

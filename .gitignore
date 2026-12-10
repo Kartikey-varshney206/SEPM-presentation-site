@@ -18,7 +18,7 @@ venv/
 
 # Generated runtime databases / models / charts
 agents_source/**/*.db
-agents_source/**/*.joblib
+agents_source/**/crowd_forecaster.joblib
 agents_source/**/crowd_analytics.png
 agents_source/**/coord_analytics.png
 backend/status_cache.json

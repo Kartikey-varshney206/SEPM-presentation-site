@@ -3,600 +3,600 @@
     "risk": "LOW",
     "cycle": 82,
     "predicted_rul": 138.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0210": {
     "risk": "LOW",
     "cycle": 105,
     "predicted_rul": 114.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0279": {
     "risk": "HIGH",
     "cycle": 175,
     "predicted_rul": 31.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0212": {
     "risk": "LOW",
     "cycle": 41,
     "predicted_rul": 129.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0269": {
     "risk": "CRITICAL",
     "cycle": 190,
     "predicted_rul": 13.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0083": {
     "risk": "CRITICAL",
     "cycle": 236,
     "predicted_rul": 7.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0079": {
     "risk": "LOW",
     "cycle": 124,
     "predicted_rul": 112.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0102": {
     "risk": "LOW",
     "cycle": 183,
     "predicted_rul": 65.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0263": {
     "risk": "MEDIUM",
     "cycle": 82,
     "predicted_rul": 32.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0278": {
     "risk": "MEDIUM",
     "cycle": 102,
     "predicted_rul": 44.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0335": {
     "risk": "CRITICAL",
     "cycle": 123,
     "predicted_rul": 13.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0047": {
     "risk": "LOW",
     "cycle": 168,
     "predicted_rul": 90.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0318": {
     "risk": "LOW",
     "cycle": 57,
     "predicted_rul": 106.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0205": {
     "risk": "HIGH",
     "cycle": 99,
     "predicted_rul": 32.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0342": {
     "risk": "MEDIUM",
     "cycle": 83,
     "predicted_rul": 49.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0064": {
     "risk": "MEDIUM",
     "cycle": 175,
     "predicted_rul": 51.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0491": {
     "risk": "LOW",
     "cycle": 78,
     "predicted_rul": 78.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0181": {
     "risk": "HIGH",
     "cycle": 180,
     "predicted_rul": 20.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0317": {
     "risk": "MEDIUM",
     "cycle": 95,
     "predicted_rul": 60.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0392": {
     "risk": "MEDIUM",
     "cycle": 152,
     "predicted_rul": 45.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0069": {
     "risk": "HIGH",
     "cycle": 258,
     "predicted_rul": 34.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0362": {
     "risk": "CRITICAL",
     "cycle": 102,
     "predicted_rul": 12.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0451": {
     "risk": "HIGH",
     "cycle": 123,
     "predicted_rul": 29.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0305": {
     "risk": "LOW",
     "cycle": 57,
     "predicted_rul": 72.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0348": {
     "risk": "CRITICAL",
     "cycle": 130,
     "predicted_rul": 10.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0239": {
     "risk": "CRITICAL",
     "cycle": 231,
     "predicted_rul": 5.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0353": {
     "risk": "MEDIUM",
     "cycle": 91,
     "predicted_rul": 59.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0473": {
     "risk": "LOW",
     "cycle": 144,
     "predicted_rul": 93.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0378": {
     "risk": "HIGH",
     "cycle": 161,
     "predicted_rul": 26.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0031": {
     "risk": "LOW",
     "cycle": 170,
     "predicted_rul": 87.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0091": {
     "risk": "LOW",
     "cycle": 188,
     "predicted_rul": 123.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0156": {
     "risk": "HIGH",
     "cycle": 164,
     "predicted_rul": 22.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0363": {
     "risk": "LOW",
     "cycle": 110,
     "predicted_rul": 74.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0484": {
     "risk": "LOW",
     "cycle": 132,
     "predicted_rul": 85.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0441": {
     "risk": "LOW",
     "cycle": 137,
     "predicted_rul": 65.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0395": {
     "risk": "LOW",
     "cycle": 68,
     "predicted_rul": 62.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0375": {
     "risk": "LOW",
     "cycle": 63,
     "predicted_rul": 73.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0385": {
     "risk": "LOW",
     "cycle": 96,
     "predicted_rul": 87.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0466": {
     "risk": "HIGH",
     "cycle": 164,
     "predicted_rul": 36.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0462": {
     "risk": "MEDIUM",
     "cycle": 186,
     "predicted_rul": 49.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0432": {
     "risk": "LOW",
     "cycle": 100,
     "predicted_rul": 95.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0410": {
     "risk": "LOW",
     "cycle": 126,
     "predicted_rul": 69.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0496": {
     "risk": "HIGH",
     "cycle": 113,
     "predicted_rul": 38.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0040": {
     "risk": "LOW",
     "cycle": 86,
     "predicted_rul": 148.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0077": {
     "risk": "LOW",
     "cycle": 136,
     "predicted_rul": 72.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0411": {
     "risk": "MEDIUM",
     "cycle": 198,
     "predicted_rul": 45.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0416": {
     "risk": "LOW",
     "cycle": 87,
     "predicted_rul": 65.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0074": {
     "risk": "LOW",
     "cycle": 85,
     "predicted_rul": 131.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0409": {
     "risk": "LOW",
     "cycle": 110,
     "predicted_rul": 96.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0003": {
     "risk": "LOW",
     "cycle": 283,
     "predicted_rul": 61.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0334": {
     "risk": "HIGH",
     "cycle": 124,
     "predicted_rul": 37.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0324": {
     "risk": "LOW",
     "cycle": 58,
     "predicted_rul": 89.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0389": {
     "risk": "LOW",
     "cycle": 64,
     "predicted_rul": 98.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0313": {
     "risk": "LOW",
     "cycle": 99,
     "predicted_rul": 67.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0325": {
     "risk": "HIGH",
     "cycle": 144,
     "predicted_rul": 36.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0105": {
     "risk": "LOW",
     "cycle": 109,
     "predicted_rul": 91.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0076": {
     "risk": "MEDIUM",
     "cycle": 299,
     "predicted_rul": 50.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0337": {
     "risk": "HIGH",
     "cycle": 115,
     "predicted_rul": 27.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0034": {
     "risk": "LOW",
     "cycle": 139,
     "predicted_rul": 122.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0452": {
     "risk": "LOW",
     "cycle": 84,
     "predicted_rul": 112.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0372": {
     "risk": "LOW",
     "cycle": 60,
     "predicted_rul": 93.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0382": {
     "risk": "LOW",
     "cycle": 69,
     "predicted_rul": 94.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0498": {
     "risk": "LOW",
     "cycle": 53,
     "predicted_rul": 106.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0357": {
     "risk": "LOW",
     "cycle": 66,
     "predicted_rul": 91.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0155": {
     "risk": "LOW",
     "cycle": 136,
     "predicted_rul": 73.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0070": {
     "risk": "MEDIUM",
     "cycle": 182,
     "predicted_rul": 50.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0186": {
     "risk": "LOW",
     "cycle": 160,
     "predicted_rul": 86.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0094": {
     "risk": "HIGH",
     "cycle": 260,
     "predicted_rul": 27.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0183": {
     "risk": "LOW",
     "cycle": 74,
     "predicted_rul": 141.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0322": {
     "risk": "MEDIUM",
     "cycle": 71,
     "predicted_rul": 35.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0478": {
     "risk": "CRITICAL",
     "cycle": 229,
     "predicted_rul": 15.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0195": {
     "risk": "MEDIUM",
     "cycle": 197,
     "predicted_rul": 58.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0415": {
     "risk": "CRITICAL",
     "cycle": 205,
     "predicted_rul": 8.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0016": {
     "risk": "LOW",
     "cycle": 154,
     "predicted_rul": 127.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0080": {
     "risk": "LOW",
     "cycle": 87,
     "predicted_rul": 131.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0495": {
     "risk": "MEDIUM",
     "cycle": 149,
     "predicted_rul": 48.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0194": {
     "risk": "LOW",
     "cycle": 105,
     "predicted_rul": 134.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0291": {
     "risk": "LOW",
     "cycle": 74,
     "predicted_rul": 119.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0456": {
     "risk": "LOW",
     "cycle": 114,
     "predicted_rul": 107.6,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0010": {
     "risk": "LOW",
     "cycle": 175,
     "predicted_rul": 62.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0001": {
     "risk": "LOW",
     "cycle": 111,
     "predicted_rul": 149.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0132": {
     "risk": "LOW",
     "cycle": 112,
     "predicted_rul": 117.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0281": {
     "risk": "HIGH",
     "cycle": 146,
     "predicted_rul": 29.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0149": {
     "risk": "LOW",
     "cycle": 58,
     "predicted_rul": 135.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0476": {
     "risk": "HIGH",
     "cycle": 188,
     "predicted_rul": 31.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0492": {
     "risk": "LOW",
     "cycle": 65,
     "predicted_rul": 131.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0125": {
     "risk": "LOW",
     "cycle": 129,
     "predicted_rul": 127.0,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0486": {
     "risk": "CRITICAL",
     "cycle": 129,
     "predicted_rul": 17.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0078": {
     "risk": "LOW",
     "cycle": 194,
     "predicted_rul": 74.7,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0407": {
     "risk": "LOW",
     "cycle": 88,
     "predicted_rul": 103.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0439": {
     "risk": "HIGH",
     "cycle": 144,
     "predicted_rul": 27.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0174": {
     "risk": "MEDIUM",
     "cycle": 213,
     "predicted_rul": 42.8,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0087": {
     "risk": "LOW",
     "cycle": 161,
     "predicted_rul": 68.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0085": {
     "risk": "LOW",
     "cycle": 204,
     "predicted_rul": 72.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0012": {
     "risk": "LOW",
     "cycle": 186,
     "predicted_rul": 101.5,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0073": {
     "risk": "LOW",
     "cycle": 205,
     "predicted_rul": 111.1,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0056": {
     "risk": "CRITICAL",
     "cycle": 275,
     "predicted_rul": 4.4,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0023": {
     "risk": "LOW",
     "cycle": 110,
     "predicted_rul": 145.9,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0019": {
     "risk": "MEDIUM",
     "cycle": 265,
     "predicted_rul": 42.3,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   },
   "U0071": {
     "risk": "MEDIUM",
     "cycle": 187,
     "predicted_rul": 52.2,
-    "updated": "2026-12-10T19:03:30+00:00"
+    "updated": "2026-12-10T19:12:55+00:00"
   }
 }

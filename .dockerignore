@@ -8,8 +8,8 @@ frontend/
 agents_source/**/node_modules/
 agents_source/**/.next/
 agents_source/**/chroma_db/
+agents_source/**/crowd_forecaster.joblib
 agents_source/**/*.db
-agents_source/**/*.joblib
 backend/status_cache.json
 start_*.bat
 .env
