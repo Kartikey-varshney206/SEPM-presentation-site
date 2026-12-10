@@ -3,6 +3,7 @@ torch
 torchvision
 fastapi
 uvicorn[standard]
+sse-starlette
 httpx
 websockets
 flask
@@ -10,6 +11,15 @@ streamlit
 altair
 pydantic
 pydantic-settings
+python-dotenv
+langgraph
+langchain-core
+litellm
+chromadb
+mcp
+tavily-python
+langfuse
+opentelemetry-exporter-otlp-proto-grpc>=1.46.1
 numpy
 pandas
 scikit-learn
@@ -21,3 +31,4 @@ anthropic
 google-genai
 pillow
 python-multipart
+pytest

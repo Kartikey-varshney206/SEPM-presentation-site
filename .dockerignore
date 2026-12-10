@@ -5,6 +5,9 @@ frontend/
 **/*.pyc
 .pytest_cache/
 .venv/
+agents_source/**/node_modules/
+agents_source/**/.next/
+agents_source/**/chroma_db/
 agents_source/**/*.db
 agents_source/**/*.joblib
 backend/status_cache.json

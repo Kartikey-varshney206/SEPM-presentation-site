@@ -378,9 +378,9 @@ export default function App() {
     setActiveTab('run')
 
     const defaults = {}
-    ;(selectedAgent.fields || []).forEach((f) => {
-      defaults[f.name] = f.default
-    })
+      ; (selectedAgent.fields || []).forEach((f) => {
+        defaults[f.name] = f.default
+      })
     setParamValues(defaults)
 
     loadAgentFiles(selectedAgent.id)

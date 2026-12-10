@@ -543,49 +543,83 @@ def run_agent(agent_id: str, payload: Dict[str, Any] | None = None) -> Dict[str,
         result.update(res)
 
     elif runner == "transport_coordination":
+        nr_backend = src_dir / "backend"
         if mode == "test":
-            res = _run_subprocess([PYTHON_EXE, "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=src_dir)
+            res = _run_subprocess([PYTHON_EXE, "-m", "pytest", "-v"], cwd=nr_backend)
+            result.update(res)
+        elif mode == "evals":
+            def _exec_nr_evals():
+                import asyncio
+                import importlib
+                nr_app_dir = nr_backend / "app"
+                pkg = "nammarelay_app"
+                if pkg not in sys.modules:
+                    sp = importlib.util.spec_from_file_location(pkg, str(nr_app_dir / "__init__.py"), submodule_search_locations=[str(nr_app_dir)])
+                    m = importlib.util.module_from_spec(sp)
+                    sys.modules[pkg] = m
+                    sp.loader.exec_module(m)
+                nr_rag = importlib.import_module(f"{pkg}.rag")
+                nr_evals = importlib.import_module(f"{pkg}.evals")
+                async def _run():
+                    await nr_rag.store.ensure_seeded()
+                    return await nr_evals.run_eval_suite()
+                out = asyncio.run(_run())
+                print(f"=== NAMMARELAY EVAL SUITE ({out.get('passed')}/{out.get('total')} PASSED) ===")
+                for case in out.get("cases", []):
+                    print(f"  [{'PASS' if case.get('passed') else 'FAIL'}] {case.get('name')}: {case.get('detail')}")
+            res = _run_inprocess_callable(_exec_nr_evals, cwd=nr_backend)
             result.update(res)
         else:
-            scenario = str(params.get("scenario", "rail_delay_cascade"))
-            chart_path = ARTIFACTS_DIR / "coord_analytics.png"
+            origin = str(params.get("origin", "KSR Bengaluru Railway Station"))
+            destination = str(params.get("destination", "Whitefield Metro Station"))
+            disruption = str(params.get("disruption", "Incoming train delayed 20 minutes before interchange"))
+            role = str(params.get("role", "commuter"))
 
             def _exec_tc():
-                from coord_engine import TransportCoordinationAgent
-                spec = importlib.util.spec_from_file_location("tc_main_mod", str(src_dir / "main.py"))
-                tc_main = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(tc_main)
+                import asyncio
+                import importlib
+                nr_app_dir = nr_backend / "app"
+                pkg = "nammarelay_app"
+                if pkg not in sys.modules:
+                    sp = importlib.util.spec_from_file_location(pkg, str(nr_app_dir / "__init__.py"), submodule_search_locations=[str(nr_app_dir)])
+                    m = importlib.util.module_from_spec(sp)
+                    sys.modules[pkg] = m
+                    sp.loader.exec_module(m)
+                nr_rag = importlib.import_module(f"{pkg}.rag")
+                nr_schemas = importlib.import_module(f"{pkg}.schemas")
+                nr_graph = importlib.import_module(f"{pkg}.agent_graph")
 
-                ag = TransportCoordinationAgent()
-                ag.apply_scenario(scenario)
-                opt = ag.optimize_step()
-                after_snap = ag.snapshot()
-                tc_main.generate_coord_chart(opt["before"], opt["after"], after_snap["transfers"], scenario, chart_path)
-
-                print(f"=== TRANSPORT COORDINATION AGENT ({scenario}) ===")
-                print(f"Sync Score       : {opt['before']['sync_score']}% -> {opt['after']['sync_score']}%")
-                print(f"Avg Transfer Wait: {opt['before']['avg_transfer_wait_min']} min -> {opt['after']['avg_transfer_wait_min']} min")
-                print(f"Missed Pax       : {opt['before']['missed_pax_pct']}% -> {opt['after']['missed_pax_pct']}%")
-                print(f"Pax-Min Saved    : {opt['saved_pax_min']} passenger-minutes")
-                if opt["actions"]:
-                    print("\nCoordination Actions Executed:")
-                    for a in opt["actions"]:
-                        print(f"  * {a}")
-                print("\nSynchronized Transfer Schedule (Bus <-> Train <-> Metro):")
-                for t in after_snap["transfers"]:
-                    hold_note = f" [hold +{t['hold_applied_min']}m]" if t["hold_applied_min"] > 0 else ""
-                    print(
-                        f"  {t['id']} @ {t['hub_name']:<24} | {t['from_line']} -> {t['to_line']} | "
-                        f"{t['passengers']} pax | slack={t['slack_min']:+.1f}m | {t['status']}{hold_note}"
+                async def _run():
+                    await nr_rag.store.ensure_seeded()
+                    req = nr_schemas.CoordinateRequest(
+                        prompt=f"Coordinate Train -> Metro -> BMTC Bus transfer from {origin} to {destination}.",
+                        origin_text=origin,
+                        destination_text=destination,
+                        role=role if role in ("commuter", "dispatcher") else "commuter",
+                        disruption_signal=disruption or None,
                     )
+                    return await nr_graph.run_coordination_pipeline(req)
 
-            res = _run_inprocess_callable(_exec_tc, cwd=src_dir)
+                plan = asyncio.run(_run())
+                print(f"=== NAMMARELAY TRANSPORT COORDINATION AGENT ({plan.run_id}) ===")
+                print(f"Route        : {plan.origin.name} -> {plan.destination.name}")
+                print(f"Headline     : {plan.headline}")
+                print(f"Survival     : {plan.transfer_survival_score}% (Risk: {plan.risk_band}, Auto-Pivot: {plan.auto_pivot_triggered})")
+                print(f"Summary      : {plan.plain_summary}")
+                print(f"Model / Time : {plan.brain_model_used} | {plan.total_latency_ms} ms")
+                print("\nPrimary Multi-Modal Legs:")
+                for lg in plan.primary_legs:
+                    print(f"  [{lg.leg_index}] {lg.mode:<6} | {lg.line_or_route} | {lg.from_stop} -> {lg.to_stop} ({lg.duration_minutes}m, risk={lg.risk_level})")
+                if plan.plan_b_legs:
+                    print(f"\nPlan B Backup ({plan.plan_b_headline}):")
+                    for lg in plan.plan_b_legs:
+                        print(f"  [{lg.leg_index}] {lg.mode:<6} | {lg.line_or_route} | {lg.from_stop} -> {lg.to_stop} ({lg.duration_minutes}m)")
+                if plan.dispatcher_recommendation:
+                    dr = plan.dispatcher_recommendation
+                    print(f"\nDispatcher HITL Gate: {dr.action_type} (hold={dr.hold_minutes}m, riders={dr.estimated_riders_helped}) - {dr.headline}")
+
+            res = _run_inprocess_callable(_exec_tc, cwd=nr_backend)
             result.update(res)
-            if chart_path.exists():
-                result["artifacts"].append({
-                    "title": f"Multi-Modal Sync Analytics ({scenario})",
-                    "url": f"/api/artifacts/{chart_path.name}?t={int(time.time())}",
-                })
 
     elif runner == "flight_scheduling":
         if mode == "test":
@@ -1089,7 +1123,15 @@ def run_health_check() -> Dict[str, Any]:
         elif agent["runner"] == "crowd_management":
             payload = {"mode": "scenario", "params": {"scenario": "train_delay", "steps": 6}}
         elif agent["runner"] == "transport_coordination":
-            payload = {"mode": "scenario", "params": {"scenario": "rail_delay_cascade"}}
+            payload = {
+                "mode": "coordinate",
+                "params": {
+                    "origin": "KSR Bengaluru Railway Station",
+                    "destination": "Indiranagar",
+                    "disruption": "Incoming train delayed 20 minutes before interchange",
+                    "role": "commuter",
+                },
+            }
         elif agent["runner"] in ("passenger_info", "flight_route", "route_planning"):
             payload = {"mode": "query"}
         elif agent["runner"] == "air_traffic":

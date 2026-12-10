@@ -294,20 +294,20 @@ AGENT_DOCS: Dict[str, Dict[str, Any]] = {
         ],
     },
     "2-7": {
-        "summary": "Real-time multi-modal Transport Coordination Agent synchronizing BMTC Buses, Suburban/Intercity Rail, and Namma Metro across 4 interchange hubs via dynamic departure holds, express bay swaps, bus phase shifts, standby bus bridges, and SQLite audit logging.",
+        "summary": "NammaRelay Transport Coordination Agent — LangGraph multi-agent system with NVIDIA NIM / OpenRouter gateway, Chroma RAG Bengaluru transit memory, OpenStreetMap Overpass station walkability audit, Google Routes / OpenRouteService baseline, restricted-Python Monte Carlo sandbox simulation, and Dispatcher HITL approval.",
         "inputs": [
-            "Coupled Rail, Metro, and Bus arrival/departure schedules & passenger transfer loads",
-            "Live disruption scenarios (rail delays, metro signal faults, stadium interchange surges)",
-            "Interchange walk times & maximum safe departure hold bounds",
+            "Origin & destination stops across Bengaluru Rail, Namma Metro, and BMTC feeders",
+            "Live disruption scenario (train delay, monsoon traffic, metro fault) & commuter/dispatcher role",
+            "Optional API keys (NVIDIA NIM, OpenRouter, Google Maps, OpenRouteService, Tavily) with deterministic fallback",
         ],
         "processing": [
-            "Evaluate transfer slack across every Rail <-> Metro <-> Bus handoff at 4 hubs",
-            "Trigger express bay swaps (-1.8m walk) and targeted departure holds (+1 to +4m)",
-            "Apply BMTC feeder phase synchronization (+2m) or deploy standby bus bridges",
+            "Input guardrails & PII redaction + Chroma vector RAG retrieval across Bengaluru interchange rules",
+            "Parallel geospatial resolution, Google Routes / OpenRouteService / OSM walkability audit & disruption scoring",
+            "Restricted-Python Monte Carlo transfer survival simulation & auto-pivot Plan B coordination",
         ],
         "outputs": [
-            "Synchronized multi-modal schedule, sync score & passenger-minutes saved",
-            "Animated HTML5 Canvas Multi-Modal Control Room & Before/After Matplotlib chart",
+            "Primary + Plan B synchronized Rail <-> Metro <-> Bus legs with transfer survival score",
+            "Interactive NammaRelay Next.js Live Demo Studio, SSE trace stream & SQLite observability evals",
         ],
     },
 

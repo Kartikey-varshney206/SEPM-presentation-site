@@ -2,6 +2,9 @@
 frontend/node_modules/
 frontend/dist/
 node_modules/
+agents_source/**/node_modules/
+agents_source/**/.next/
+agents_source/**/chroma_db/
 
 # Python caches & virtual environments
 **/__pycache__/

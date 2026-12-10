@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
+import importlib.util
 import io
 import os
 import socket
@@ -19,6 +21,7 @@ import websockets
 from fastapi import Body, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from agent_docs import AGENT_DOCS
 from registry import AGENTS_SRC, CATEGORIES, ROOT_DIR, get_subagent, get_subagents
@@ -28,6 +31,11 @@ from runner import ARTIFACTS_DIR, load_status_cache, run_agent, run_health_check
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     threading.Thread(target=warm_up_caches, daemon=True).start()
+    try:
+        _, namma_rag = _load_nammarelay_app()
+        await namma_rag.store.ensure_seeded()
+    except Exception:
+        pass
     yield
 
 
@@ -132,9 +140,10 @@ def get_agent_files(agent_id: str, path: str | None = None) -> Dict[str, Any]:
     if not base_dir.exists():
         return {"files": [], "content": None}
 
+    skip_dirs = {"__pycache__", "node_modules", ".next", "out", ".pytest_cache", "chroma_db", ".git"}
     files = []
     for p in sorted(base_dir.rglob("*")):
-        if p.is_file() and "__pycache__" not in p.parts and not p.name.endswith(".pyc"):
+        if p.is_file() and not (skip_dirs & set(p.parts)) and not p.name.endswith((".pyc", ".db", ".sqlite3")):
             rel = p.relative_to(base_dir).as_posix()
             # Skip large binary data/model blobs in code explorer listing preview
             files.append({
@@ -402,64 +411,39 @@ async def crowd_vision(request: Request):
     return res
 
 
-_coord_agent_instance = None
+_nammarelay_loaded = None
 
 
-def _get_coord_agent():
-    global _coord_agent_instance
-    if _coord_agent_instance is None:
-        tc_dir = str(AGENTS_SRC / "agent_2" / "transport_coordination_agent")
-        if tc_dir not in sys.path:
-            sys.path.insert(0, tc_dir)
-        from coord_engine import TransportCoordinationAgent
-        _coord_agent_instance = TransportCoordinationAgent()
-    return _coord_agent_instance
+def _load_nammarelay_app():
+    """Load NammaRelay backend package under isolated alias 'nammarelay_app' to avoid 'app' collisions."""
+    global _nammarelay_loaded
+    if _nammarelay_loaded is None:
+        nr_app_dir = AGENTS_SRC / "agent_2" / "transport_coordination_agent" / "backend" / "app"
+        pkg_name = "nammarelay_app"
+        if pkg_name not in sys.modules:
+            spec = importlib.util.spec_from_file_location(
+                pkg_name,
+                str(nr_app_dir / "__init__.py"),
+                submodule_search_locations=[str(nr_app_dir)],
+            )
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[pkg_name] = mod
+            spec.loader.exec_module(mod)
+        nr_main = importlib.import_module(f"{pkg_name}.main")
+        nr_rag = importlib.import_module(f"{pkg_name}.rag")
+        _nammarelay_loaded = (nr_main.app, nr_rag)
+    return _nammarelay_loaded
 
 
-@app.get("/apps/transport-coordination/")
-def serve_transport_coord_ui():
-    html_path = AGENTS_SRC / "agent_2" / "transport_coordination_agent" / "web" / "index.html"
-    if not html_path.exists():
-        raise HTTPException(status_code=404, detail="Transport coordination UI not found")
-    html = html_path.read_text(encoding="utf-8").replace('const API = "/api";', 'const API = "/apps/transport-coordination/api";')
-    return HTMLResponse(html)
+def _mount_nammarelay() -> None:
+    namma_app, _ = _load_nammarelay_app()
+    out_dir = AGENTS_SRC / "agent_2" / "transport_coordination_agent" / "frontend" / "out"
+    if out_dir.exists() and not any(getattr(r, "path", "") == "/" for r in namma_app.routes):
+        namma_app.mount("/", StaticFiles(directory=str(out_dir), html=True), name="nammarelay-static")
+    app.mount("/apps/transport-coordination", namma_app)
 
 
-@app.get("/apps/transport-coordination/api/state")
-def coord_state():
-    return _get_coord_agent().snapshot()
-
-
-@app.post("/apps/transport-coordination/api/scenario")
-async def coord_scenario(request: Request):
-    body = await request.json()
-    return _get_coord_agent().apply_scenario(str(body.get("scenario", "morning_pulse")))
-
-
-@app.post("/apps/transport-coordination/api/optimize")
-async def coord_optimize():
-    ag = _get_coord_agent()
-    opt = ag.optimize_step()
-    snap = ag.snapshot()
-    snap["last_optimization"] = opt
-    return snap
-
-
-@app.post("/apps/transport-coordination/api/control")
-async def coord_control(request: Request):
-    body = await request.json()
-    return _get_coord_agent().toggle_control(body)
-
-
-@app.post("/apps/transport-coordination/api/delay")
-async def coord_delay(request: Request):
-    body = await request.json()
-    return _get_coord_agent().inject_delay(str(body.get("transfer_id", "TX-101")), float(body.get("delay_min", 4.5)))
-
-
-@app.post("/apps/transport-coordination/api/step")
-async def coord_step():
-    return _get_coord_agent().step(dt_min=1.0)
+_mount_nammarelay()
 
 
 _multiagent_runner = None
