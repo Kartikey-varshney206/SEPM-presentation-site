@@ -1,0 +1,13 @@
+.git
+.gitignore
+frontend/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.venv/
+agents_source/**/*.db
+agents_source/**/*.joblib
+backend/status_cache.json
+start_*.bat
+.env
+.env.*

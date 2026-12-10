@@ -178,7 +178,7 @@ export default function App() {
       setError(null)
     } catch (err) {
       const target = API_BASE || 'http://127.0.0.1:8000'
-      setError(`Backend unreachable at ${target} (${err.message}). Wait ~30s if Render is waking from sleep, or start FastAPI on port 8000.`)
+      setError(`Backend unreachable at ${target} (${err.message}). Wait ~20s if Railway is starting up, or start FastAPI on port 8000.`)
     } finally {
       setLoading(false)
     }
